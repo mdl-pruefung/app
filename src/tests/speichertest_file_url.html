@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speichertest für lokal geöffnete Dateien</title>
+<style>
+  body { font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #14213d; }
+  h1 { font-size: 1.6rem; margin: 0 0 .3rem; }
+  .box { border: 1px solid #c9d0de; border-radius: 10px; padding: 1rem 1.2rem; margin: 1rem 0; }
+  .ok { border-left: 6px solid #1a7f4b; } .bad { border-left: 6px solid #c0262d; } .info { border-left: 6px solid #e0a800; }
+  dt { font-weight: 700; margin-top: .5rem; } dd { margin: 0; overflow-wrap: anywhere; }
+  button { font: inherit; min-height: 44px; padding: 0 1rem; border-radius: 8px; border: 1px solid #14213d; background: #14213d; color: #fff; cursor: pointer; margin: .3rem .4rem .3rem 0; }
+  button.sec { background: #fff; color: #14213d; }
+  ol li { margin: .3rem 0; }
+  textarea { width: 100%; min-height: 6rem; font: 14px/1.4 ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<h1>Speichertest für lokal geöffnete Dateien</h1>
+<p>Prüft, ob dieser Browser bei einer per Doppelklick geöffneten HTML-Datei Daten speichert – und ob er sie nach Umbenennen oder Verschieben der Datei noch findet. Es wird nur ein einziger Testeintrag angelegt.</p>
+
+<div class="box" id="result"></div>
+
+<button id="write">Jetzt hier schreiben</button>
+<button class="sec" id="clear">Testeintrag löschen</button>
+<button class="sec" id="copy">Ergebnis kopieren</button>
+
+<div class="box info">
+  <b>So testest du</b>
+  <ol>
+    <li>Diese Datei öffnen und <b>„Jetzt hier schreiben“</b> klicken.</li>
+    <li>Im Finder eine <b>Kopie mit anderem Namen</b> im selben Ordner anlegen und öffnen. Steht oben der Eintrag aus Schritt 1, zählt der Dateiname nicht.</li>
+    <li>Eine Kopie in einen <b>anderen Ordner</b> legen und öffnen. Steht der Eintrag dort auch, zählt der Ordner nicht.</li>
+    <li>Den Browser ganz beenden, die Originaldatei wieder öffnen: Der Eintrag sollte noch da sein.</li>
+    <li>Dasselbe in jedem Browser wiederholen (Safari, Chrome, Firefox, Edge).</li>
+  </ol>
+</div>
+
+<textarea id="report" readonly aria-label="Ergebnis als Text"></textarea>
+
+<script>
+{
+const KEY = "speichertest-file-url";
+const $ = s => document.querySelector(s);
+const ua = navigator.userAgent;
+const browser =
+  /Edg\//.test(ua) ? "Edge " + (ua.match(/Edg\/([\d.]+)/) || [])[1] :
+  /Firefox\//.test(ua) ? "Firefox " + (ua.match(/Firefox\/([\d.]+)/) || [])[1] :
+  /Chrome\//.test(ua) ? "Chrome " + (ua.match(/Chrome\/([\d.]+)/) || [])[1] :
+  /Safari\//.test(ua) ? "Safari " + ((ua.match(/Version\/([\d.]+)/) || [])[1] || "") : ua;
+const here = decodeURIComponent(location.pathname);
+
+function test() {
+  const r = { browser, datei: here, origin: String(location.origin), nutzbar: false, fehler: "", eintrag: null };
+  try {
+    localStorage.setItem(KEY + "-probe", "1"); localStorage.removeItem(KEY + "-probe");
+    r.nutzbar = true;
+    r.eintrag = JSON.parse(localStorage.getItem(KEY) || "null");
+  } catch (e) { r.fehler = (e && e.name ? e.name + ": " : "") + (e && e.message || String(e)); }
+  return r;
+}
+function show() {
+  const r = test(), box = $("#result");
+  let txt;
+  if (!r.nutzbar) {
+    box.className = "box bad";
+    box.innerHTML = "<b>Dieser Browser speichert bei lokal geöffneten Dateien nichts.</b><dl><dt>Browser</dt><dd></dd><dt>Fehlermeldung</dt><dd></dd></dl>";
+    box.querySelectorAll("dd")[0].textContent = r.browser; box.querySelectorAll("dd")[1].textContent = r.fehler;
+    txt = `${r.browser}: Speichern bei file:// NICHT möglich (${r.fehler})`;
+  } else if (!r.eintrag) {
+    box.className = "box info";
+    box.innerHTML = "<b>Speichern funktioniert – aber hier ist noch kein Testeintrag zu sehen.</b><dl><dt>Browser</dt><dd></dd><dt>Diese Datei</dt><dd></dd></dl><p>Entweder wurde noch nirgends geschrieben, oder der Browser trennt den Speicher nach Dateipfad.</p>";
+    box.querySelectorAll("dd")[0].textContent = r.browser; box.querySelectorAll("dd")[1].textContent = r.datei;
+    txt = `${r.browser}: speichert; in ${r.datei} kein Eintrag sichtbar`;
+  } else {
+    const same = r.eintrag.datei === r.datei;
+    box.className = "box ok";
+    box.innerHTML = `<b>${same ? "Eintrag dieser Datei gefunden." : "Eintrag einer ANDEREN Datei gefunden – der Speicher wird geteilt."}</b><dl><dt>Browser</dt><dd></dd><dt>Diese Datei</dt><dd></dd><dt>Eintrag geschrieben von</dt><dd></dd><dt>um</dt><dd></dd></dl>`;
+    const dd = box.querySelectorAll("dd");
+    dd[0].textContent = r.browser; dd[1].textContent = r.datei; dd[2].textContent = r.eintrag.datei; dd[3].textContent = new Date(r.eintrag.zeit).toLocaleString("de-DE");
+    txt = `${r.browser}: in ${r.datei} sichtbar: Eintrag von ${r.eintrag.datei} (${new Date(r.eintrag.zeit).toLocaleString("de-DE")})`;
+  }
+  $("#report").value = txt;
+}
+$("#write").addEventListener("click", () => { try { localStorage.setItem(KEY, JSON.stringify({ datei: here, zeit: Date.now() })); } catch (e) {} show(); });
+$("#clear").addEventListener("click", () => { try { localStorage.removeItem(KEY); } catch (e) {} show(); });
+$("#copy").addEventListener("click", async () => { const t = $("#report").value; try { await navigator.clipboard.writeText(t); } catch (e) { $("#report").select(); document.execCommand("copy"); } });
+show();
+}
+</script>
+</body>
+</html>
