@@ -122,6 +122,7 @@ ol, ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .92rem
 <h1>Mündliche Kommunikationsprüfung__TAG__</h1>
 <p class="note">Bewertung nach den Rastern für die modernen Fremdsprachen – Sek I, EF und Q-Phase.</p>
 <h2>App wählen</h2>
+<p class="note">Die App bitte installieren (Laptop) bzw. zum Home-Bildschirm hinzufügen (iPad) und nur darüber öffnen – nicht einfach im Browser-Tab verwenden. Wie das geht, steht in der Anleitung unten.</p>
 <div class="apps">__APPS__</div>
 <h2>Anleitung</h2>
 <p><a class="file" href="__PDF__" target="_blank" rel="noopener">Anleitung und Hinweise (PDF)</a></p>
