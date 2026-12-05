@@ -1,6 +1,6 @@
 {
  "name": "EF – Bewertung mdl. Prüfung",
- "short_name": "MKP EF",
+ "short_name": "mdl. KP EF",
  "id": "./?app=ef",
  "start_url": "./",
  "scope": "./",

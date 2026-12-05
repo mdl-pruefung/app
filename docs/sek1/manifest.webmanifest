@@ -1,6 +1,6 @@
 {
  "name": "Sek I – Bewertung mdl. Prüfung",
- "short_name": "MKP Sek I",
+ "short_name": "mdl. KP Sek1",
  "id": "./?app=sek1",
  "start_url": "./",
  "scope": "./",

@@ -9,7 +9,7 @@ import hashlib, json, os, subprocess
 
 DIRS = {"sek1": "sek1", "ef": "ef", "q": "q"}
 LABEL = {"sek1": "Sek I", "ef": "EF", "q": "Q"}
-SHORT = {"sek1": "MKP Sek I", "ef": "MKP EF", "q": "MKP Q"}
+SHORT = {"sek1": "mdl. KP Sek1", "ef": "mdl. KP EF", "q": "mdl. KP Q"}
 # App-Symbol: Glas-Sprechblase mit den Flaggen der drei Sprachen (E, F, S), darunter die Stufe.
 # Gezeichnet als SVG, umgerechnet mit rsvg-convert (librsvg). iOS rundet die Ecken selbst ab.
 FLAG = {

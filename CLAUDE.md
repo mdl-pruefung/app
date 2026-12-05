@@ -17,4 +17,4 @@
 - **In-App-Hilfe** (Knopf „Hilfe“, Seitenleiste): Inhalt in `HELP` in `src/app.src.html`. Knopfnamen stehen dort wörtlich – wer Beschriftungen ändert, passt die Hilfe mit an. Kein F1, keine Englisch-Fachbegriffe.
 - **Mehrere Fenster:** Das zuletzt geöffnete Fenster übernimmt (Web Locks + BroadcastChannel), das vorige speichert und zeigt „In einem anderen Fenster geöffnet“.
 - **Absehbar:** Zweitprüfer:innen entfallen möglicherweise ersatzlos. Dann wären „Prüfungsplan teilen“ überflüssig und die Nachbesprechung eher ein „Finalisieren der Bewertung“ – erst umbauen, wenn Christoph es bestätigt.
-- **App-Symbol:** `icon_svg()` in `src/pwa.py` (Glas-Sprechblase mit Flaggen E/F/S, darunter die Stufe), umgerechnet mit `rsvg-convert`. Name unter dem Symbol: `SHORT` („MKP Sek I“ usw.). Französisch und Spanisch nutzen dieselben Apps und Notengrenzen wie Englisch.
+- **App-Symbol:** `icon_svg()` in `src/pwa.py` (Glas-Sprechblase mit Flaggen E/F/S, darunter die Stufe), umgerechnet mit `rsvg-convert`. Name unter dem Symbol: `SHORT` („mdl. KP Sek1“ usw.). Französisch und Spanisch nutzen dieselben Apps und Notengrenzen wie Englisch.
