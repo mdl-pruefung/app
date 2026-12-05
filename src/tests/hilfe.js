@@ -27,13 +27,9 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     check(`${v}: breiter Bildschirm – App rückt zur Seite`, mainRight <= helpLeft + 1, `${mainRight} / ${helpLeft}`);
     if (v === "sek1") await shot(page, "1_hilfe_planung");
 
-    // Probeprüfung
-    await page.click('.help-try [data-act="help-probe"]');
-    const chip = await page.textContent("#exam-chip");
-    check(`${v}: Probeprüfung angelegt`, chip.includes("Probeprüfung") && (await page.textContent("#app")).includes("11 Namen"), chip);
-    const timed = await page.$$eval('input[data-gf$="|time"]', x => x.filter(i => i.value).length);
-    check(`${v}: Probeprüfung hat Gruppen mit Zeiten`, timed === 4, String(timed));
-    if (v === "sek1") await shot(page, "2_probepruefung");
+    // Namen für „Zeigen“ in der Planung
+    await page.fill("#imp-paste", "Becker, Ida\nAdler, Tom\nCzerny, Lea"); await page.click('[data-act="imp-add"]');
+    check(`${v}: keine Probeprüfung mehr`, !(await page.$('[data-act="help-probe"]')));
 
     // Ansicht wechseln: Hilfe folgt
     await page.click("#t-run");
