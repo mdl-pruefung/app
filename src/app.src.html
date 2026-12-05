@@ -260,7 +260,6 @@ button.info { cursor: help; border: none; font: inherit; font-size: .74rem; }
 .mini .crit .cl { font-size: .78rem; font-weight: 700; color: var(--muted); }
 .mini .pts { display: flex; flex-wrap: wrap; gap: .25rem; }
 
-.tendency input { width: 4.2rem; }
 
 /* Nachbesprechung: Menü links, Bogen rechts im Aufbau des Formulars */
 .rev { display: grid; gap: 1rem; grid-template-columns: minmax(14rem, 17rem) minmax(0, 1fr); align-items: start; }
@@ -463,6 +462,7 @@ function defaultTendency() {
   }
   return out;
 }
+const TENDENCY = defaultTendency();   // fest: jede Notenstufe in Drittel, 6 ohne Tendenz (nicht einstellbar; S.tendency bleibt nur für ältere Dateien erhalten)
 
 /* =====================================================================
    Zustand
@@ -791,7 +791,7 @@ function result(st) {
     // Anlage 19 (nur Q-Phase): ungenügend in Inhalt (< 4 aus beiden Teilen) oder Darstellung (< 6) => höchstens 3 Notenpunkte
     if (((a.inhalt + b.inhalt) < 4 || (a.darst + b.darst) < 6) && np > 3) { np = 3; capped = true; }
     grade = npGrade(np); tend = npTend(np);
-  } else if (complete) { grade = BANDS.find(x => points >= x.lo && points <= x.hi).g; const t = S.tendency.find(x => points >= x.min); tend = t ? t.label : String(grade); }
+  } else if (complete) { grade = BANDS.find(x => points >= x.lo && points <= x.hi).g; const t = TENDENCY.find(x => points >= x.min); tend = t ? t.label : String(grade); }
   return { a, b, complete, points, grade, tend, np, capped };
 }
 
@@ -1426,14 +1426,6 @@ function viewRes() {
       <h3 style="margin-top:.75rem">Notenliste aus fertigen PDF-Bögen</h3>
       <p class="hint">Für Bögen, die direkt in Acrobat Reader ausgefüllt wurden: alle PDFs hier hineinziehen oder auswählen. Die Liste wird aus den Kreuzen berechnet.</p>
       <div class="dropzone" id="pdf-drop"><span class="small">PDF-Bögen hierher ziehen</span><input type="file" id="pdf-files" accept=".pdf,application/pdf" multiple></div>
-      ${isQ() ? "" : `<div class="tendency">
-      <h3 style="margin-top:1.25rem">Umrechnung Punkte → Tendenz</h3>
-      <p class="hint" style="margin:.5rem 0">Ab wie vielen Punkten gilt eine Stufe? Voreinstellung: jede Notenstufe in Drittel geteilt, Note 6 ohne Tendenz. Die Tendenz dient nur dem eigenen Überblick und wird nicht auf die Bewertungsbögen gedruckt.</p>
-      <div class="table-wrap"><table style="width:auto"><thead><tr><th>Stufe</th><th class="num">ab Punkten</th><th>Bereich</th></tr></thead>
-      <tbody>${S.tendency.map((t, i) => { const hi = i === 0 ? 50 : S.tendency[i - 1].min - 1; return `<tr><td class="grade">${esc(t.label)}</td>
-        <td class="num"><input type="number" min="0" max="50" id="tend-${i}" data-tend="${i}" value="${t.min}" ${t.label === "6" ? "disabled" : ""}></td><td class="small muted">${t.min}–${hi}</td></tr>`; }).join("")}</tbody></table></div>
-      <div style="margin-top:.5rem"><button class="btn quiet sm" data-act="tend-reset">Voreinstellung wiederherstellen</button></div>
-      </div>`}
     </details>
   </section>`;
 }
@@ -1649,7 +1641,6 @@ document.addEventListener("click", async e => {
       deleteExam(actEl.dataset.eid); render(); examsMsg = `„${ent ? ent.label : "Prüfung"}“ liegt im Papierkorb (${TRASH_LABEL} wiederherstellbar).`; openExams(); break; }
     case "export-xlsx": await exportXlsx(S.students.map(st => { const g = groupOf(st.id); return { last: st.last, first: st.first, klasse: st.klasse,
       note: st.absent && !hasScores(st) ? "fehlt – Nachprüfung" : (g && g.nach && !hasScores(st) ? "Nachprüfung ausstehend" : "unvollständig bewertet"), r: result(st) }; })); break;
-    case "tend-reset": S.tendency = defaultTendency(); touch(); render(); break;
     case "tpl-save": saveTemplate(); break;
     case "tpl-apply": applyTemplate(Number(actEl.dataset.i)); break;
     case "tpl-del": { const i = Number(actEl.dataset.i), list = slotTemplates();
@@ -1750,7 +1741,6 @@ document.addEventListener("change", async e => {
     const grp = S.groups.find(x => x.id === S.ui.group); const st = byId(t.value);
     if (moveStudent(st.id, grp.id)) { st.absent = false; touch(); } render(); return;
   }
-  if (t.dataset.tend !== undefined) { const i = Number(t.dataset.tend); S.tendency[i].min = Math.max(0, Math.min(50, Math.round(Number(t.value)))); touch(); render(); return; }
 });
 // Ziehen & Ablegen: Namen zwischen Gruppen, Dateien in Ablagen
 document.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest("[data-drag]"); if (c) { e.dataTransfer.setData("text/plain", "stud:" + c.dataset.drag); e.dataTransfer.effectAllowed = "move"; } });
@@ -2394,8 +2384,7 @@ const HELP = [
   { id: "note", v: ["rev", "res"], c: () => isQ(), q: "Warum höchstens 3 Notenpunkte?", k: "note noten notenpunkte berechnung ungenügend höchstens drei anlage 19",
     a: `<p>Nach Anlage 19: Ist die inhaltliche Leistung oder die Darstellungsleistung ungenügend, gibt es höchstens 3 Notenpunkte.</p>` },
   { id: "tendenz", v: ["rev", "res"], c: () => !isQ(), q: "Wird die Tendenz (+/−) auf den Bogen gedruckt?", k: "tendenz plus minus umrechnung grenze punkte bogen gedruckt pdf",
-    a: `<p>In Sek I und EF nicht – hier dient sie nur dem eigenen Überblick, auf dem Bogen steht nur die Note. (In der Q-Phase stehen die Notenpunkte auf dem Bogen.) Die Grenzen lassen sich unter ${K("Weitere Optionen")} → ${K("Umrechnung Punkte → Tendenz")} ändern.</p>`,
-    show: [{ v: "res", sel: "@Weitere Optionen" }] },
+    a: `<p>In Sek I und EF nicht – hier dient sie nur dem eigenen Überblick, auf dem Bogen steht nur die Note. (In der Q-Phase stehen die Notenpunkte auf dem Bogen.)</p>` },
   { id: "excel", v: ["res"], q: "Wie kommen die Noten in die eigene Notenliste?", k: "excel notenliste liste export tabelle noten übertragen xlsx kopieren einfügen reihenfolge",
     a: `<p>${K("Notenliste für Excel")} erzeugt eine alphabetische Liste zum Kopieren. Die Reihenfolge kann von anderen Listen abweichen, z. B. bei Umlauten oder Namenszusätzen.</p>`,
     show: [{ v: "res", sel: "[data-act=export-xlsx]" }] },
