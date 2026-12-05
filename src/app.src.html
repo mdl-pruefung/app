@@ -295,6 +295,35 @@ button.info { cursor: help; border: none; font: inherit; font-size: .74rem; }
   .chip { padding-block: .3rem; }
   .chip button { padding: .5rem .65rem; font-size: 1.05rem; }
 }
+/* Hilfe: Seitenleiste rechts; auf breiten Bildschirmen rückt die App zur Seite, sonst liegt die Leiste darüber */
+.help { position: fixed; top: 0; right: 0; bottom: 0; width: min(25rem, 100vw); z-index: 40; background: var(--sheet); border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.12); display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); }
+.help[hidden] { display: none; }
+.help-head { display: flex; align-items: center; gap: .5rem; padding: .7rem 1rem .5rem; }
+.help-head h2 { margin-right: auto; font-size: 1.2rem; }
+.help-search { padding: 0 1rem .75rem; border-bottom: 1px solid var(--line); }
+.help-search input { width: 100%; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.help-body { overflow-y: auto; overscroll-behavior: contain; padding: .5rem 1rem 2.5rem; display: grid; gap: 1.1rem; align-content: start; flex: 1; }
+.help-sec h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: .3rem 0 .2rem; }
+.help-sec p.hint { margin: .2rem 0 .4rem; }
+.help details { border-bottom: 1px solid var(--line); }
+.help summary { padding: .55rem 0; list-style: none; display: flex; gap: .45rem; align-items: baseline; line-height: 1.35; }
+.help summary::-webkit-details-marker { display: none; }
+.help summary::before { content: "›"; color: var(--koenigsblau); font-weight: 700; display: inline-block; width: .7rem; flex: none; transition: transform .15s; }
+.help details[open] > summary::before { transform: rotate(90deg); }
+.help .where { margin-left: auto; padding-left: .5rem; font-size: .74rem; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.help .ans { padding: 0 0 .85rem 1.15rem; display: grid; gap: .5rem; font-size: .94rem; line-height: 1.5; }
+.help .ans p { max-width: none; }
+.help .ans ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .25rem; }
+.help .ans b { color: var(--koenigsblau); }
+.help .ans .status { margin: 0; }
+.help-try { border: 1px dashed var(--koenigsblau); border-radius: 10px; padding: .75rem .85rem; background: var(--tint); display: grid; gap: .5rem; justify-items: start; }
+.help-try h3 { font-size: 1rem; margin: 0; }
+.help-try p { font-size: .9rem; }
+#help-btn[aria-expanded="true"] { background: var(--tint); border-color: var(--koenigsblau); color: var(--koenigsblau); }
+@media (min-width: 1000px) { body.help-open { padding-right: min(25rem, 100vw); } }
+.help-flash { outline: 3px solid var(--amber) !important; outline-offset: 4px; border-radius: 8px; animation: helpPulse .9s ease-in-out 3; }
+@keyframes helpPulse { 50% { outline-color: transparent; } }
+@media print { .help { display: none !important; } body.help-open { padding-right: 0; } }
 </style>
 
 <div class="bar" id="bar">
@@ -307,13 +336,18 @@ button.info { cursor: help; border: none; font: inherit; font-size: .74rem; }
       <button class="tab" role="tab" data-view="rev" id="t-rev">Nachbesprechung</button>
       <button class="tab" role="tab" data-view="res" id="t-res">Ergebnisse</button>
     </nav>
-    <div class="savestate"><span class="dot" id="savedot"></span><span id="savetext">Gespeichert</span><button class="btn quiet sm" data-act="quick-backup" id="quick-backup">Daten-Backup anlegen</button><button class="btn quiet sm" data-act="pdf-export-ask" id="pdf-export">Bögen als PDF …</button></div>
+    <div class="savestate"><span class="dot" id="savedot"></span><span id="savetext">Gespeichert</span><button class="btn quiet sm" data-act="quick-backup" id="quick-backup">Daten-Backup anlegen</button><button class="btn quiet sm" data-act="pdf-export-ask" id="pdf-export">Bögen als PDF …</button><button class="btn quiet sm" data-act="help" id="help-btn" aria-expanded="false" aria-controls="help">Hilfe</button></div>
   </div>
 </div>
 
 <div class="safari-warn" id="safari-warn" role="alert" hidden><span>Safari löscht gespeicherte Daten nach 7 Tagen ohne Nutzung – bitte Chrome/Edge verwenden oder nach jeder Sitzung sichern.</span><button class="btn quiet sm" id="safari-warn-x" aria-label="Hinweis ausblenden">×</button></div>
 <div class="safari-warn soft" id="private-warn" role="note" hidden><span>Bitte nicht im privaten Fenster bzw. Inkognito-Modus verwenden – dort sind alle Eingaben nach dem Schließen weg.</span><button class="btn quiet sm" id="private-warn-never">Nicht mehr anzeigen</button><button class="btn quiet sm" id="private-warn-x" aria-label="Hinweis ausblenden">×</button></div>
 <main id="app" lang="de"></main>
+<aside class="help" id="help" aria-labelledby="help-t" lang="de" hidden>
+  <div class="help-head"><h2 id="help-t">Hilfe</h2><button class="btn quiet sm" data-act="help-close" aria-label="Hilfe schließen">Schließen</button></div>
+  <div class="help-search"><input type="search" id="help-q" placeholder="Suchen, z. B. drucken, Backup" aria-label="Hilfe durchsuchen" autocomplete="off" spellcheck="false"></div>
+  <div class="help-body" id="help-body"></div>
+</aside>
 <script>
 // Safari (Mac, iPad, iPhone) begrenzt Websitedaten auf 7 Tage ohne Nutzung – deutlich warnen
 (function () {
@@ -348,11 +382,7 @@ button.info { cursor: help; border: none; font: inherit; font-size: .74rem; }
     <button class="btn quiet" data-act="restore-dlg-close">Abbrechen</button>
   </div>
 </dialog>
-<dialog id="tab-dlg" class="dlg" aria-labelledby="tab-dlg-t">
-  <h2 id="tab-dlg-t">Schon in einem anderen Tab geöffnet</h2>
-  <p>Der Datensatz „__STUFE__“ ist gerade in einem anderen Tab oder Fenster dieses Browsers geöffnet. Bitte dort weiterarbeiten oder den anderen Tab schließen – danach geht es hier automatisch weiter.</p>
-  <p class="hint">So können sich zwei Tabs nicht gegenseitig Eintragungen überschreiben.</p>
-</dialog>
+<dialog id="tab-dlg" class="dlg" aria-labelledby="tab-dlg-t"></dialog>
 <dialog id="pdf-dlg" class="dlg dlg-wide" aria-labelledby="pdf-dlg-t"></dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
@@ -978,6 +1008,7 @@ function render() {
   }
   if (flashMsg) flash(flashMsg.text, flashMsg.kind);
   updateSaveUI();
+  if (helpIsOpen() && helpView !== v && !helpQ.trim()) renderHelp();
   const bar = $("#bar"); if (bar) document.documentElement.style.setProperty("--barh", bar.offsetHeight + "px");
 }
 window.addEventListener("resize", () => { const bar = $("#bar"); if (bar) document.documentElement.style.setProperty("--barh", bar.offsetHeight + "px"); });
@@ -1458,6 +1489,11 @@ document.addEventListener("click", async e => {
   if (act !== "suggest-times" && act !== "gdel") timesMsg = "";
   switch (act) {
     case "goto": S.ui.view = actEl.dataset.view; touch(); render(); break;
+    case "help": if (helpIsOpen()) closeHelp(); else openHelp(); break;
+    case "help-close": closeHelp(); $("#help-btn").focus(); break;
+    case "help-show": helpShow(actEl.dataset.hid); break;
+    case "help-probe": makeProbe(); break;
+    case "help-clear": helpQ = ""; $("#help-q").value = ""; renderHelp(); $("#help-q").focus(); break;
     case "imp-add": case "imp-replace": {
       const c = importCandidates(); if (!c.length) return;
       // kleines Easter Egg: „Max Mustermann“ als einziger Name
@@ -1652,10 +1688,12 @@ document.addEventListener("pointerdown", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && pickId) { pickId = null; render(); return; }
+  if (e.key === "Escape" && helpIsOpen() && !document.querySelector("dialog[open]")) { if (e.target.id === "help-q" && helpQ) return; closeHelp(); $("#help-btn").focus(); return; }
   if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-set][role=button]")) { e.preventDefault(); e.target.click(); }
 });
 document.addEventListener("input", e => {
   const t = e.target;
+  if (t.id === "help-q") { helpQ = t.value; renderHelp(); return; }
   if (t.matches("[data-notes]")) {
     const [part, id] = t.dataset.notes.split("|"); const st = byId(id); if (!st) return;
     st["t" + part].notes = t.value; touch();
@@ -2314,19 +2352,291 @@ async function gradesFromPDFs(files) {
 }
 
 /* =====================================================================
+   Hilfe: Seitenleiste mit Fragen zur aktuellen Ansicht, allgemeinen Fragen und Suche
+   ===================================================================== */
+const K = t => `<b>${t}</b>`;                          // Knopf- und Feldnamen wörtlich wie in der App
+const VIEW_NAME = { plan: "Planung", run: "Prüfung", rev: "Nachbesprechung", res: "Ergebnisse" };
+const LISTE = SEK2 ? "Kursliste" : "Klassenliste";
+const ANLEITUNG_URL = PWA ? new URL((location.pathname.includes("/kollegium/") ? "../../" : "../") + "anleitung.pdf", location.href).href : "https://mdl-pruefung.github.io/app/anleitung.pdf";
+// v: Ansichten, in denen die Frage oben steht ("all" = Allgemein); show: Stellen für „Zeigen“ (Ansicht, CSS-Selektor oder @Text, Alternativen mit ||)
+const HELP = [
+  { id: "namen", v: ["plan"], q: "Wie kommen die Namen in die App?", k: "namensliste schülerliste klassenliste kursliste einfügen kopieren import csv excel",
+    a: `<p>Unter ${K("2 · Namensliste")} die Namen einfügen – eine Person pro Zeile, z. B. „Becker, Ida“. Nachname und Vorname dürfen auch als zwei Spalten aus Excel kopiert werden. Alternativ lässt sich über ${K("Excel-/CSV-Datei wählen …")} eine Datei laden.</p>
+      <p>Die App zeigt, was sie erkannt hat; mit ${K("Übernehmen")} stehen die Namen in der Liste. Stimmt die Erkennung nicht, hilft ${K("Falsch erkannt? Spalten anpassen")}.</p>
+      <p>Enthält die Liste schon eine Spalte „Gruppe“ mit Nummern, werden auch die Gruppen übernommen.</p>`,
+    show: [{ v: "plan", sel: "#imp-paste||[data-act=imp-open]" }] },
+  { id: "tippfehler", v: ["plan"], q: "Ein Name ist falsch geschrieben – wo lässt er sich ändern?", k: "tippfehler korrigieren umbenennen schreibweise ändern name",
+    a: `<p>Unter ${K("3 · Gruppen und Prüfungszeiten")} den Bereich ${K("Liste bearbeiten (Namen, Gruppennummer)")} aufklappen und den Namen direkt korrigieren. Gruppe und Bewertung bleiben dabei erhalten.</p>`,
+    show: [{ v: "plan", sel: "@Liste bearbeiten" }] },
+  { id: "liste", v: ["plan"], q: "Schüler:innen kommen dazu oder fallen weg – was tun?", k: "neu dazu hinzufügen zugang abgang entfernen löschen ergänzen abgleichen ersetzen person",
+    a: `<p>${K("Namensliste ergänzen oder korrigieren …")} wählen und die neuen Namen oder die aktuelle ${LISTE} einfügen. Danach:</p>
+      <ul><li>${K("Fehlende Namen ergänzen")}: Nur Namen, die noch nicht in der Liste stehen, kommen dazu.</li>
+      <li>${K("Liste abgleichen (ersetzen)")}: Die eingefügte Liste gilt. Wer in beiden Listen steht, behält Gruppe und Punkte; wer fehlt, wird entfernt.</li></ul>
+      <p>Einzelne Personen lassen sich auch unter ${K("Liste bearbeiten")} mit ${K("+ Person")} hinzufügen oder mit ${K("Entfernen")} streichen.</p>`,
+    show: [{ v: "plan", sel: "[data-act=imp-open]||[data-act=imp-add]" }] },
+  { id: "gruppen", v: ["plan"], q: "Wie entstehen die Prüfungsgruppen?", k: "gruppe gruppen einteilen einteilung zufall zufallsgruppen mischen verschieben ziehen reihenfolge",
+    a: `<p>${K("Zufallsgruppen erstellen")} teilt alle Namen, die noch keiner Gruppe angehören, zufällig ein – möglichst zu dritt, am Ende ein bis zwei Zweiergruppen.</p>
+      <p>Danach lässt sich jeder Name verschieben: am Laptop mit der Maus in eine andere Gruppe ziehen, am iPad erst den Namen und dann die Zielgruppe antippen. Alternativ unter ${K("Liste bearbeiten")} die Gruppennummer eintragen.</p>
+      <p>${K("+ Gruppe")} fügt eine leere Gruppe hinzu, ${K("↑")} und ${K("↓")} ändern die Reihenfolge des Tages, ${K("×")} löst eine Gruppe auf.</p>`,
+    show: [{ v: "plan", sel: "[data-act=auto-groups]" }] },
+  { id: "zeiten", v: ["plan"], q: "Wie kommen die Prüfungszeiten in den Plan?", k: "zeit zeiten uhrzeit beginn ende dauer pause zeitplan vorbereitung",
+    a: `<p>${K("Zeiten der Standard-Vorlage … übernehmen")} trägt für alle Gruppen Beginn und Ende ein. ${SEK2 ? "Das Ende ergibt sich aus dem Beginn; die Vorbereitungszeit steht daneben." : "Die Dauer richtet sich nach der Gruppengröße: 20 Minuten für zwei, 25 für drei, 30 für vier Personen."}</p>
+      <p>Jede Zeit lässt sich von Hand ändern; ein Klick in ein leeres Zeitfeld schlägt eine passende Zeit vor. ${K("+ Pause davor")} schiebt eine Pause ein – alle späteren Gruppen rücken mit.</p>`,
+    show: [{ v: "plan", sel: "[data-act=suggest-times]" }] },
+  { id: "vorlagen", v: ["plan"], q: "Was sind Zeitvorlagen?", k: "vorlage vorlagen zeitraster standard raster grundraster wiederkehrend",
+    a: `<p>Wiederkehrende Zeitpläne – etwa „Dienstag mit Doppelstunde“ – lassen sich als Vorlage speichern: Zeiten einmal eintragen, unter ${K("Neue Vorlage")} einen Namen vergeben und ${K("Oben eingetragene Zeiten als Vorlage speichern")} wählen.</p>
+      <p>Die als ${K("Standard")} markierte Vorlage übernimmt der Knopf ${K("Zeiten der Standard-Vorlage … übernehmen")}. Mit ${K("Als Datei speichern")} und ${K("Vorlage aus Datei laden …")} lassen sich Vorlagen mit Kolleg:innen tauschen.</p>
+      <p>Vorlagen gelten für alle Prüfungen dieser App in diesem Browser.</p>`,
+    show: [{ v: "plan", sel: "@Zeitvorlagen" }] },
+  { id: "fehlt", v: ["plan", "run"], q: "Jemand fehlt am Prüfungstag – was nun?", k: "fehlt fehlen krank abwesend nachprüfung nachtermin nachholen ersatztermin anwesend anwesenheit",
+    a: `<p>Im Reiter ${K("Prüfung")} vor Beginn der Gruppe den Haken bei ${K("anwesend")} entfernen. Die Person erscheint dann in der Planung unter ${K("Fehlt – Nachprüfung")}.</p>
+      <p>Steht ein Ersatztermin fest: ${K("Nachprüfung anlegen")}, dann Datum und Uhrzeit eintragen. Die Nachprüfung erscheint im Reiter ${K("Prüfung")} wie eine weitere Gruppe; auf ihren Bögen steht ihr eigenes Datum.</p>`,
+    show: [{ v: "run", sel: "[data-present]" }, { v: "plan", sel: "[data-act=make-nach]" }] },
+  { id: "papier", v: ["plan"], q: "Wie kommen leere Bögen auf Papier?", k: "papier drucken leer leere bogen bögen ausdruck kopierer ausdrucken",
+    a: `<p>${K("Leere Bögen mit Namen (Druck-PDF)")} erzeugt alle Bögen mit Namen und Prüfungsdatum in einer PDF – wahlweise in der Reihenfolge der Gruppen oder alphabetisch. Für Einzelfälle gibt es ${K("Leerer Bogen ohne Namen (PDF)")}.</p>
+      <p>Papier und App lassen sich frei kombinieren: Was auf Papier bewertet wurde, lässt sich später in der App nachtragen.</p>`,
+    show: [{ v: "plan", sel: "[data-act=print-blank]" }] },
+  { id: "plan-teilen", v: ["plan"], q: "Wie bekommt eine weitere Lehrkraft den Plan in ihre App?", k: "zweitprüfer zweitprüferin kollege kollegin teilen weitergeben prüfungsplan übertragen laden",
+    a: `<p>${K("Prüfungsplan als Datei speichern")} und die Datei weitergeben, z. B. über Teams. Die andere Lehrkraft öffnet dieselbe App und wählt ${K("Prüfungsplan laden")}.</p>
+      <p>Übertragen werden Namen, Gruppen und Zeiten – keine Bewertungen. Bei ihr entsteht eine zusätzliche Prüfung; Vorhandenes wird nicht überschrieben.</p>`,
+    show: [{ v: "plan", sel: "[data-act=plan-export]" }] },
+  { id: "schreiben", v: ["plan"], q: "Wie entstehen das Schreiben ans Kollegium und der Zeitplan?", k: "brief schreiben word kollegium zeitplan schüler unterricht docx aushang",
+    a: `<p>Im Abschnitt ${K("5 · Schreiben ans Kollegium und Zeitplan für die Schüler")} ${GROUP_WORD}, Erstprüfer:in und gegebenenfalls den Raum eintragen und den Text bei Bedarf anpassen. ${K("Schreiben ans Kollegium (Word)")} und ${K("Zeitplan für die Schüler (Word)")} erzeugen je eine Word-Datei mit der Zeittabelle.</p>
+      <p>Vorher Prüfungstag und Zeiten eintragen – sie stehen in beiden Dateien. ${K("Text zurücksetzen")} stellt den ursprünglichen Text wieder her.</p>`,
+    show: [{ v: "plan", sel: "[data-act=letter-docx]" }] },
+  { id: "ablauf", v: ["run"], q: "Wie läuft eine Gruppe ab?", k: "ablauf reihenfolge beginnen starten gruppe teil weiter nächste",
+    a: `<p>Oben die Gruppe wählen oder mit ← → blättern. Zuerst ${K("Anwesenheit und Sitzordnung")} prüfen, dann ${K("Prüfung beginnen")}.</p>
+      <p>Danach gibt es für jede Person einen Reiter ${K("Teil 1")} und für alle zusammen ${K("Teil 2 · Gespräch")}. Ein ✓ zeigt, was vollständig bewertet ist. Am Ende führt ${K("Zur nächsten Gruppe →")} weiter.</p>`,
+    show: [{ v: "run", sel: "#g-pick" }] },
+  { id: "bewerten", v: ["run"], q: "Wie wird bewertet?", k: "bewerten punkte kreuz ankreuzen kriterien kästchen inhalt darstellung raster",
+    a: `<p>Für die inhaltliche Leistung die Punktzahl in der linken Spalte antippen, für die Darstellungsleistung je Kriterium ein Kästchen in der Tabelle. Erneutes Antippen hebt die Auswahl wieder auf.</p>
+      <p>Darunter stehen die Teilsummen; „offen“ zeigt, wie viele Kriterien noch fehlen. In Teil 2 stehen die Punkte als Knöpfe unter den Notizspalten, die Beschreibung der gewählten Stufe erscheint darunter.</p>`,
+    show: [{ v: "run", sel: ".inhalt||.mini||[data-act=g-start]" }] },
+  { id: "sitz", v: ["run"], q: "Wozu dient die Sitzordnung?", k: "sitzordnung platz sitzplatz links rechts pfeile spalten",
+    a: `<p>Sie bestimmt die Reihenfolge der Spalten in Teil 2: Die Notizen stehen so nebeneinander, wie die Schüler:innen von links nach rechts sitzen. Mit den Pfeilen lässt sie sich jederzeit umstellen – auch während der Prüfung.</p>`,
+    show: [{ v: "run", sel: ".seat-btn" }] },
+  { id: "notizen", v: ["run"], q: "Wohin mit den Notizen – und passen sie auf den Bogen?", k: "notizen stichworte begründung text protokoll zeilen lang platz schreiben",
+    a: `<p>In das Feld ${K("Begründung / Stichworte")}. Darunter steht, wie viel Platz der Text auf dem Bogen braucht, z. B. „12 von ${noteBox(1).lines} Zeilen im Bogen“. Wird die Anzeige rot, ist der Text zu lang; im PDF wird er dann kleiner gesetzt.</p>`,
+    show: [{ v: "run", sel: ".protocol" }] },
+  { id: "aendern", v: ["run", "rev"], q: "Lässt sich eine Bewertung nachträglich ändern?", k: "ändern korrigieren nachträglich falsch verklickt rückgängig",
+    a: `<p>Ja, jederzeit – im Reiter ${K("Prüfung")} oder in der ${K("Nachbesprechung")}. Erneutes Antippen hebt eine Auswahl auf, ein anderes Kästchen ersetzt sie. Alles wird sofort gespeichert.</p>` },
+  { id: "unvollstaendig", v: ["run", "rev", "res"], q: "Was bedeutet „unvollständig“?", k: "unvollständig offen gesamtpunktzahl leer keine note fehlen kriterien",
+    a: `<p>Es fehlen noch Kriterien. Teilsummen erscheinen sofort, Gesamtpunktzahl und ${isQ() ? "Notenpunkte" : "Note"} erst, wenn alle zehn Kriterien bewertet sind – je fünf in beiden Teilen. Im PDF bleibt die Gesamtpunktzahl dann leer.</p>` },
+  { id: "nachbesprechung", v: ["rev"], q: "Wozu dient die Nachbesprechung?", k: "nachbesprechung beratung finalisieren überblick bogen abschluss",
+    a: `<p>Sie zeigt den vollständigen Bogen einer Person im Aufbau des Papierbogens – mit beiden Teilen, Gesamtpunktzahl und ${isQ() ? "Notenpunkten" : "Notenschlüssel"}. Links stehen alle Prüflinge mit ihrem Ergebnis; „unvollständig“ markiert, wo noch Kriterien fehlen.</p>
+      <p>Punkte und Notizen lassen sich hier nach der Beratung noch anpassen. ${K("Bogen als PDF …")} erzeugt den Bogen der angezeigten Person.</p>`,
+    show: [{ v: "rev", sel: ".revnav" }] },
+  { id: "note", v: ["rev", "res"], q: isQ() ? "Wie werden die Notenpunkte berechnet?" : "Wie wird die Note berechnet?", k: "note noten berechnung berechnet notenschlüssel punkte notenpunkte schlüssel",
+    a: isQ() ? `<p>Beide Teile ergeben zusammen höchstens 50 Punkte, je Teil 10 für den Inhalt und 15 für die Darstellung. Die Notenpunkte folgen der Tabelle unter dem Bogen (Anlage 19). Ist die inhaltliche Leistung oder die Darstellungsleistung ungenügend, gibt es höchstens 3 Notenpunkte.</p>`
+      : `<p>Beide Teile ergeben zusammen höchstens 50 Punkte, je Teil 10 für den Inhalt und 15 für die Darstellung. Die Note folgt dem Notenschlüssel unter dem Bogen, z. B. 44–50 Punkte = sehr gut. Die Tendenz (+/−) richtet sich nach der Umrechnung unter ${K("Ergebnisse")} → ${K("Weitere Optionen")}.</p>`,
+    show: [{ v: "rev", sel: ".gtable" }] },
+  { id: "excel", v: ["res"], q: "Wie kommen die Noten in eine Excel-Liste?", k: "excel notenliste liste export tabelle noten übertragen xlsx",
+    a: `<p>${K("Notenliste für Excel")} erzeugt eine Excel-Datei mit allen Prüflingen in alphabetischer Reihenfolge. Wer fehlt oder unvollständig bewertet ist, steht ohne Note und mit Vermerk darin.</p>`,
+    show: [{ v: "res", sel: "[data-act=export-xlsx]" }] },
+  { id: "pdf", v: ["res", "rev"], q: "Wie kommen die ausgefüllten Bögen als PDF heraus?", k: "pdf drucken ausdruck bögen bogen kopierer acrobat einzeln ausfüllbar zip verschicken",
+    a: `<p>${K("Bögen als PDF …")} oben rechts öffnet eine Auswahl:</p>
+      <ul><li><b>Welche Bögen?</b> alle bewerteten, alle oder eine Auswahl</li>
+      <li><b>Wofür?</b> ${K("Zum Drucken")} – fertig für den Kopierer, als eine Datei oder je Person eine Datei – oder ${K("Zum Weiterbearbeiten")} – ausfüllbar in Acrobat Reader</li></ul>
+      <p>Einzelne Bögen gibt es auch über ${K("PDF …")} in der Tabelle der Ergebnisse oder ${K("Bogen als PDF …")} in der Nachbesprechung.</p>`,
+    show: [{ v: "", sel: "#pdf-export" }] },
+  { id: "tendenz", v: ["res"], c: () => !isQ(), q: "Ab wie vielen Punkten gibt es Plus oder Minus?", k: "tendenz plus minus umrechnung grenze punkte",
+    a: `<p>Voreinstellung: Jede Notenstufe wird in Drittel geteilt, die 6 hat keine Tendenz. Unter ${K("Weitere Optionen")} → ${K("Umrechnung Punkte → Tendenz")} lässt sich das für diese Prüfung ändern; ${K("Voreinstellung wiederherstellen")} macht die Änderung rückgängig.</p>`,
+    show: [{ v: "res", sel: "@Weitere Optionen" }] },
+  { id: "pdf-liste", v: ["res"], q: "Bögen wurden in Acrobat Reader ausgefüllt – wie entsteht daraus eine Notenliste?", k: "acrobat reader ausgefüllt pdf einlesen auslesen notenliste kreuze",
+    a: `<p>Unter ${K("Weitere Optionen")} → ${K("Notenliste aus fertigen PDF-Bögen")} alle Bögen hineinziehen oder auswählen. Die App liest die Kreuze aus und erstellt daraus eine Excel-Liste.</p>
+      <p>Das geht nur mit Bögen, die zum Weiterbearbeiten erstellt und ausgefüllt wurden – nicht mit Druck-PDFs.</p>`,
+    show: [{ v: "res", sel: "@Weitere Optionen" }] },
+
+  // Allgemein
+  { id: "weitere", v: ["all"], q: `Wie wird eine Prüfung für ${SEK2 ? "einen weiteren Kurs" : "eine weitere Klasse"} angelegt?`, k: "neue prüfung weitere klasse kurs wechseln meine prüfungen anlegen öffnen",
+    a: `<p>Oben links auf den Namen der Prüfung tippen – das öffnet ${K("Meine Prüfungen")}. Dort ${GROUP_WORD} und Schuljahr eintragen und ${K("Neue Prüfung anlegen")} wählen.</p>
+      <p>Die bisherige Prüfung bleibt erhalten; über dieselbe Liste wird zwischen den Prüfungen gewechselt.</p>`,
+    show: [{ v: "", sel: "#exam-chip" }] },
+  { id: "folgejahr", v: ["all"], c: () => VARIANT === "sek1", q: "Dieselbe Klasse wird im nächsten Jahr wieder geprüft – geht das schneller?", k: "nächstes jahr folgejahr wiederholen gleiche klasse übernehmen schuljahr",
+    a: `<p>In ${K("Meine Prüfungen")} bei der Prüfung aus dem Vorjahr ${K("Folgejahr …")} wählen. Es entsteht eine neue Prüfung mit denselben Namen und Gruppen – ohne Punkte, Notizen, Zeiten und Datum. Die Klassenbezeichnung wird hochgezählt (z. B. 8a → 9a) und lässt sich ändern.</p>`,
+    show: [{ v: "", sel: "#exam-chip" }] },
+  { id: "speicher", v: ["all"], q: "Wo werden die Daten gespeichert?", k: "speichern gespeichert daten datenschutz cloud server senden",
+    a: `<p>Nur in diesem Browser auf diesem Gerät. Jede Eingabe wird sofort gespeichert – oben rechts steht dann ${K("Gespeichert")}. Die App sendet keine Daten, an niemanden.</p>
+      <p>Ein anderes Gerät oder ein anderer Browser sieht diese Daten nicht. Deshalb regelmäßig ein Daten-Backup anlegen.</p>`,
+    show: [{ v: "", sel: "#savetext" }] },
+  { id: "backup", v: ["all"], q: "Wozu dient „Daten-Backup anlegen“?", k: "backup sicherung sichern datensicherung export datei",
+    a: `<p>Der Knopf speichert alle Prüfungen dieser App in einer Datei. Damit lassen sich die Daten zurückholen, falls Browserdaten gelöscht werden, und auf ein anderes Gerät übertragen.</p>
+      <p>Liegt die letzte Sicherung länger als eine Woche zurück, ist der Knopf mit einem farbigen Punkt markiert.</p>`,
+    show: [{ v: "", sel: "#quick-backup" }] },
+  { id: "umzug", v: ["all"], q: "Wie kommen die Daten auf ein anderes Gerät?", k: "anderes gerät neuer rechner übertragen umziehen wiederherstellen zurückholen einlesen browser wechseln sicherung",
+    a: `<p>Auf dem bisherigen Gerät ${K("Daten-Backup anlegen")} und die Datei übertragen, z. B. über OneDrive. Auf dem neuen Gerät in der Planung unter ${K("Sicherung")} den Knopf ${K("Sicherung wiederherstellen")} wählen.</p>
+      <p>Dabei wird nichts gelöscht: Prüfungen aus der Sicherung kommen hinzu. Ist eine Prüfung hier neuer als in der Sicherung, fragt die App nach.</p>`,
+    show: [{ v: "plan", sel: "[data-act=restore-ask]" }] },
+  { id: "papierkorb", v: ["all"], q: "Eine Prüfung wurde versehentlich gelöscht – lässt sie sich zurückholen?", k: "gelöscht löschen papierkorb zurückholen verschwunden versehentlich",
+    a: `<p>Ja. Gelöschte Prüfungen liegen ${TRASH_LABEL} lang im Papierkorb unter ${K("Meine Prüfungen")}. Dort ${K("Zurückholen")} wählen.</p>`,
+    show: [{ v: "", sel: "#exam-chip" }] },
+  { id: "weg", v: ["all"], q: "Die Daten sind weg – was tun?", k: "weg verloren verschwunden leer fehlen daten nicht mehr da",
+    a: `<p>Zuerst prüfen, ob die richtige App geöffnet ist – Sek I, EF und Q-Phase speichern getrennt – und ob es derselbe Browser auf demselben Gerät ist. Ein privates Fenster bzw. der Inkognito-Modus vergisst beim Schließen alles.</p>
+      <p>Gibt es ein Daten-Backup, lässt es sich über ${K("Sicherung wiederherstellen")} einlesen. Gelöschte Prüfungen liegen im Papierkorb unter ${K("Meine Prüfungen")}.</p>` },
+  { id: "fenster", v: ["all"], q: "Warum erscheint „In einem anderen Fenster geöffnet“?", k: "anderen tab fenster geöffnet gesperrt blockiert zweimal installiert installieren",
+    a: `<p>Die App arbeitet immer nur in einem Fenster, damit sich Eingaben nicht gegenseitig überschreiben. Wird sie ein zweites Mal geöffnet – etwa nach dem Installieren, während der Browser-Tab noch offen ist –, übernimmt das neue Fenster. Das alte kann geschlossen werden; mit ${K("Hier weiterarbeiten")} lässt sich die App dorthin zurückholen.</p>` },
+  { id: "drei", v: ["all"], q: "Warum gibt es drei Apps?", k: "sek ef q-phase oberstufe stufe drei apps getrennt",
+    a: `<p>Sek I, EF und Q-Phase nutzen unterschiedliche Bögen und Notenschlüssel. Jede App speichert ihre Prüfungen getrennt; ${K("Meine Prüfungen")} zeigt nur die der geöffneten App.</p>` },
+  { id: "sprachen", v: ["all"], q: "Gilt die App auch für Französisch, Spanisch und andere Sprachen?", k: "französisch spanisch italienisch russisch niederländisch türkisch fach sprache fremdsprache englisch",
+    a: `<p>Ja. Die Bewertungsraster des Landes NRW gelten für alle modernen Fremdsprachen. ${esc(FACH_HINT)}</p>` },
+  { id: "privat", v: ["all"], q: "Warum nicht im privaten Fenster bzw. Inkognito-Modus?", k: "privat privates inkognito fenster",
+    a: `<p>Dort vergisst der Browser beim Schließen alle Eingaben. Die App daher immer im normalen Fenster oder als installierte App nutzen.</p>` },
+  { id: "safari", v: ["all"], c: () => PWA, q: "Mac oder iPad mit Safari – was ist zu beachten?", k: "safari ipad iphone mac apple sieben tage home-bildschirm dock",
+    a: `<p>Safari löscht Websitedaten, die sieben Tage nicht genutzt wurden. Das gilt nicht für die als App abgelegte Fassung: auf dem iPad über ${K("Teilen")} → ${K("Zum Home-Bildschirm")}, am Mac über ${K("Teilen")} → ${K("Zum Dock hinzufügen")}. Danach die App nur noch von dort öffnen.</p>` },
+  { id: "offline", v: ["all"], c: () => PWA, q: "Funktioniert die App ohne Internet?", k: "offline internet wlan netz verbindung update aktualisierung neue version",
+    a: `<p>Ja. Nach dem ersten Öffnen läuft sie auch ohne Verbindung, etwa in einem Raum ohne WLAN. Neue Versionen lädt sie, sobald wieder Internet besteht; dann erscheint ${K("Neue Version geladen")}. Die Daten bleiben dabei erhalten.</p>` },
+  { id: "installieren", v: ["all"], q: "Wie wird die App eingerichtet?", k: "installieren einrichten startbildschirm desktop anleitung laptop ipad chrome edge",
+    a: `<p>Am Laptop in Chrome oder Edge über das Symbol zum Installieren rechts in der Adresszeile, auf dem iPad über ${K("Teilen")} → ${K("Zum Home-Bildschirm")}. Ausführlich mit Bildern: <a href="${esc(ANLEITUNG_URL)}" target="_blank" rel="noopener">Anleitung und Hinweise (PDF)</a>.</p>` },
+  { id: "probe", v: ["all"], q: "Wie lässt sich die App gefahrlos ausprobieren?", k: "ausprobieren probe probeprüfung testen üben beispiel kennenlernen",
+    a: `<p>${K("Probeprüfung anlegen")} erstellt eine eigene Prüfung mit erfundenen Namen, fertigen Gruppen und Zeiten. Dort lässt sich alles ausprobieren, ohne echte Daten zu berühren. Gelöscht wird sie über ${K("Meine Prüfungen")} mit ${K("×")}.</p>
+      <div><button class="btn secondary sm" data-act="help-probe">Probeprüfung anlegen</button></div>` },
+].filter(h => !h.c || h.c());
+
+// Suche: Groß-/Kleinschreibung, Umlaute und Schreibweisen (ae/ä) egal; verwandte Wörter finden einander
+const helpNorm = s => String(s).replace(/<[^>]*>/g, " ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u");
+const HELP_STOP = new Set("wie wo was wann warum wer ich man mir mich die der das den dem des ein eine einen einer kann konnen geht gibt und oder in im am an auf zu zum zur fur von mit ist sind es bei nach aus wird werden lasst sich".split(" "));
+const HELP_SYN = [
+  "drucken druck ausdruck ausdrucken drucker kopierer papier pdf", "backup sicherung sichern datensicherung", "loschen entfernen papierkorb streichen",
+  "note noten notenliste zensur bewertung ergebnis", "excel notenliste csv xlsx", "schuler schulerin schulerinnen prufling prufling name namen person personen",
+  "gruppe gruppen einteilung einteilen", "zeit zeiten uhrzeit zeitplan zeitraster vorlage", "nachprufung nachholen nachtermin ersatztermin krank fehlt fehlen abwesend",
+  "ipad tablet", "laptop rechner computer notebook", "kollege kollegin kollegium zweitprufer zweitpruferin lehrkraft", "word schreiben brief docx",
+  "sitzordnung sitzplatz platz", "tendenz plus minus", "browser chrome edge safari firefox", "installieren einrichten startbildschirm home-bildschirm dock",
+  "weg verloren verschwunden", "tippfehler falsch korrigieren andern umbenennen", "klasse kurs lerngruppe", "probe ausprobieren testen uben",
+  "offline internet wlan", "teilen weitergeben ubertragen verschicken schicken", "notizen stichworte begrundung protokoll",
+].map(g => g.split(" "));
+HELP.forEach(h => { h._q = helpNorm(h.q); h._k = helpNorm(h.k); h._a = helpNorm(h.a); });
+function helpExpand(t) {
+  const alts = new Set([t]);
+  for (const g of HELP_SYN) if (g.some(m => m === t || (t.length >= 4 && m.startsWith(t)) || (m.length >= 4 && t.startsWith(m)))) g.forEach(m => alts.add(m));
+  return [...alts];
+}
+function helpSearch(q) {
+  const toks = helpNorm(q).split(/[^a-z0-9]+/).filter(t => t.length >= 2 && !HELP_STOP.has(t));
+  if (!toks.length) return null;
+  const alts = toks.map(helpExpand);
+  const scored = HELP.map(h => {
+    let score = 0, hits = 0;
+    alts.forEach(al => { const q = al.some(a => h._q.includes(a)), k = al.some(a => h._k.includes(a)), a = al.some(x => h._a.includes(x)); if (q || k || a) hits++; score += (q ? 4 : 0) + (k ? 2 : 0) + (a ? 1 : 0); });
+    return { h, hits, score: score + (h.v.includes(S.ui.view) ? 1 : 0) };
+  }).filter(x => x.hits);
+  const all = scored.filter(x => x.hits === toks.length);
+  const list = (all.length ? all : scored).sort((a, b) => b.hits - a.hits || b.score - a.score).map(x => x.h);
+  return { exact: !!all.length, list: list.slice(0, 12) };
+}
+
+let helpQ = "", helpView = null;
+const helpOpen = new Set();
+const helpIsOpen = () => !document.getElementById("help").hidden;
+function helpItem(h, where) {
+  return `<details data-help="${h.id}" ${helpOpen.has(h.id) ? "open" : ""}><summary><span>${esc(h.q)}</span>${where ? `<span class="where">${h.v[0] === "all" ? "Allgemein" : VIEW_NAME[h.v[0]]}</span>` : ""}</summary>
+    <div class="ans">${h.a}${h.show ? `<div><button class="btn quiet sm" data-act="help-show" data-hid="${h.id}">Zeigen</button></div>` : ""}<p class="status" data-help-note="${h.id}" role="status" hidden></p></div></details>`;
+}
+function renderHelp() {
+  const v = S.ui.view; helpView = v;
+  const body = document.getElementById("help-body"), top = body.scrollTop;
+  const r = helpQ.trim() ? helpSearch(helpQ) : null;
+  if (r) {
+    body.innerHTML = r.list.length ? `<div class="help-sec"><h3>${r.exact ? `Treffer für „${esc(helpQ.trim())}“` : "Keine genaue Übereinstimmung – vielleicht passt eine dieser Fragen"}</h3>${r.list.map(h => helpItem(h, true)).join("")}</div>`
+      : `<div class="help-sec"><p class="hint">Zu „${esc(helpQ.trim())}“ steht nichts in der Hilfe. Andere Wörter versuchen – oder die Fragen nach dem Leeren der Suche durchsehen.</p><button class="btn quiet sm" data-act="help-clear">Suche leeren</button></div>`;
+  } else {
+    const here = HELP.filter(h => h.v.includes(v)), gen = HELP.filter(h => h.v.includes("all"));
+    body.innerHTML = `<div class="help-sec"><h3>Zu dieser Seite: ${VIEW_NAME[v]}</h3>${here.map(h => helpItem(h)).join("")}</div>
+      <div class="help-sec"><h3>Allgemein</h3>${gen.filter(h => h.id !== "probe").map(h => helpItem(h)).join("")}</div>
+      <div class="help-try"><h3>Ausprobieren ohne Risiko</h3><p>Eine Probeprüfung mit erfundenen Namen, fertigen Gruppen und Zeiten – getrennt von den echten Prüfungen und später über ${K("Meine Prüfungen")} löschbar.</p><button class="btn secondary sm" data-act="help-probe">Probeprüfung anlegen</button></div>`;
+  }
+  body.scrollTop = r ? 0 : top;
+}
+function openHelp() {
+  const el = document.getElementById("help"); el.hidden = false; document.body.classList.add("help-open");
+  $("#help-btn").setAttribute("aria-expanded", "true"); renderHelp();
+  if (!matchMedia("(pointer: coarse)").matches) document.getElementById("help-q").focus();   // am iPad keine Tastatur aufklappen
+  const bar = $("#bar"); if (bar) document.documentElement.style.setProperty("--barh", bar.offsetHeight + "px");
+}
+function closeHelp() {
+  document.getElementById("help").hidden = true; document.body.classList.remove("help-open");
+  $("#help-btn").setAttribute("aria-expanded", "false");
+  const bar = $("#bar"); if (bar) document.documentElement.style.setProperty("--barh", bar.offsetHeight + "px");
+}
+const helpOverlay = () => !matchMedia("(min-width: 1000px)").matches;   // schmaler Bildschirm: Hilfe liegt über der App
+function helpFind(sel) {
+  for (const s of sel.split("||")) {
+    if (s[0] === "@") { const t = s.slice(1); const el = [...document.querySelectorAll("#app summary, #app h2, #app h3, #app button, #app label.btn")].find(x => x.textContent.includes(t)); if (el) return el; }
+    else { const el = document.querySelector(s); if (el && (el.offsetParent || el.closest("details:not([open])"))) return el; }
+  }
+  return null;
+}
+function helpShow(id) {
+  const h = HELP.find(x => x.id === id); if (!h || !h.show) return;
+  // zuerst in der aktuellen Ansicht suchen, sonst in die passende wechseln
+  const opts = [...h.show.filter(o => !o.v || o.v === S.ui.view), ...h.show.filter(o => o.v && o.v !== S.ui.view)];
+  let el = null;
+  for (const o of opts) {
+    if (o.v && o.v !== S.ui.view) { S.ui.view = o.v; flashMsg = null; touchView(); render(); }
+    el = helpFind(o.sel); if (el) break;
+  }
+  const note = document.querySelector(`[data-help-note="${id}"]`);
+  if (!el) { if (note) { note.hidden = false; note.className = "status"; note.textContent = S.students.length ? "Diese Stelle ist gerade nicht zu sehen – sie erscheint erst im passenden Arbeitsschritt." : "Diese Stelle erscheint erst, wenn Namen in der Liste stehen."; } return; }
+  const det = el.closest("details"); if (det && !det.open && el.tagName !== "SUMMARY") det.open = true;
+  if (helpOverlay()) closeHelp();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+  document.querySelectorAll(".help-flash").forEach(x => x.classList.remove("help-flash"));
+  el.classList.add("help-flash"); setTimeout(() => el.classList.remove("help-flash"), 3000);
+}
+// Probeprüfung: erfundene Namen, Zufallsgruppen, Zeiten des Grundrasters, heutiges Datum
+const PROBE_NAMES = [["Albers", "Jonas"], ["Brandt", "Mia"], ["Celik", "Elif"], ["Dietrich", "Paul"], ["Engel", "Sophie"], ["Fischer", "Noah"], ["Graf", "Lina"], ["Hoffmann", "Ben"], ["Ilić", "Sara"], ["Jansen", "Tim"], ["Krüger", "Hannah"]];
+function makeProbe() {
+  newExam("Probeprüfung", schoolYear(Date.now()));
+  S.datum = new Date().toLocaleDateString("sv-SE");
+  S.students = PROBE_NAMES.map(([last, first]) => ({ id: uid(), last, first, klasse: "", absent: false, t1: emptyPart(), t2: emptyPart() }));
+  const ids = shuffle(S.students.map(st => st.id)); let k = 0;
+  S.groups = randomSizes(ids.length).map(n => { const g = newGroup(); g.members = ids.slice(k, k += n); return g; });
+  S.ui.view = "plan";
+  suggestTimes(); timesMsg = "";
+  flashMsg = { text: `Probeprüfung angelegt: ${S.students.length} erfundene Namen, Gruppen und Zeiten stehen schon. Löschen über „Meine Prüfungen“ (×).`, kind: "ok" };
+  touch(); render(); window.scrollTo(0, 0);
+  if (helpIsOpen()) { if (helpOverlay()) closeHelp(); else renderHelp(); }
+}
+document.getElementById("help-body").addEventListener("toggle", e => { const d = e.target; if (d.dataset && d.dataset.help) { if (d.open) helpOpen.add(d.dataset.help); else helpOpen.delete(d.dataset.help); } }, true);
+
+/* =====================================================================
    Start
    ===================================================================== */
-// Nur ein Tab pro App darf schreiben: die anderen warten gesperrt, bis der erste geschlossen ist (Web Locks API)
+// Nur ein Fenster pro App darf schreiben (Web Locks API). Das zuletzt geöffnete übernimmt: Das bisherige speichert,
+// gibt die Sperre frei und zeigt nur noch einen Hinweis. Typischer Fall: Nach dem Installieren öffnet sich die App,
+// während der Browser-Tab, aus dem sie installiert wurde, noch offen ist.
+function tabDialog(kind) {
+  const d = document.getElementById("tab-dlg");
+  d.innerHTML = kind === "away" ? `<h2 id="tab-dlg-t">In einem anderen Fenster geöffnet</h2>
+    <p>Die App wird jetzt in einem anderen Tab oder Fenster benutzt – zum Beispiel in der gerade installierten App. Alle Eingaben sind gespeichert; dieses Fenster kann geschlossen werden.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn" id="tab-here">Hier weiterarbeiten</button></div>`
+    : `<h2 id="tab-dlg-t">Schon in einem anderen Tab geöffnet</h2>
+    <p>Die App ist gerade in einem anderen Tab oder Fenster dieses Browsers geöffnet. Bitte den anderen Tab schließen – danach geht es hier automatisch weiter.</p>
+    <p class="hint">So können sich zwei Tabs nicht gegenseitig Eintragungen überschreiben.</p>`;
+  const b = document.getElementById("tab-here"); if (b) b.onclick = () => location.reload();
+  if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+}
 (function guardTabs() {
   const name = KP + "tab";
   if (!(navigator.locks && navigator.locks.request)) { start(); return; }
+  let bc = null; try { bc = new BroadcastChannel(name); } catch (e) {}
+  let release = null, waiting = null;
+  document.getElementById("tab-dlg").addEventListener("cancel", e => e.preventDefault());
+  const run = () => new Promise(res => { release = res; tabBlocked = false; const d = document.getElementById("tab-dlg"); if (d.open) d.close(); start(); });   // Sperre halten, solange dieses Fenster aktiv ist
+  const handOver = () => { flushLocal(); tabBlocked = true; tabDialog("away"); };
+  if (bc) bc.onmessage = ev => {
+    if (!ev.data || ev.data.type !== "take") return;
+    if (release) { handOver(); const r = release; release = null; r(); }                       // anderes Fenster übernimmt
+    else if (waiting) { waiting.abort(); waiting = null; tabBlocked = true; tabDialog("away"); }   // ein noch neueres Fenster kam dazu
+  };
   navigator.locks.request(name, { ifAvailable: true }, lock => {
-    if (lock) { start(); return new Promise(() => {}); }          // Sperre für die Lebensdauer dieses Tabs halten
+    if (lock) return run();
     tabBlocked = true;
-    const d = document.getElementById("tab-dlg"); d.addEventListener("cancel", e => e.preventDefault());
-    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
-    // sobald der andere Tab geschlossen ist: neu laden, damit der aktuelle Stand gezeigt wird
-    navigator.locks.request(name, () => { location.reload(); return new Promise(() => {}); });
+    waiting = typeof AbortController === "function" ? new AbortController() : null;
+    navigator.locks.request(name, waiting ? { signal: waiting.signal } : {}, () => { waiting = null; return run(); }).catch(() => {});
+    if (bc) bc.postMessage({ type: "take" });
+    // Antwortet das andere Fenster nicht (z. B. eine ältere Version der App), bleibt der bisherige Hinweis
+    setTimeout(() => { if (!started && tabBlocked && !document.getElementById("tab-dlg").open) tabDialog("wait"); }, 1500);
     return null;
   }).catch(() => { if (!started && !tabBlocked) start(); });
 })();
