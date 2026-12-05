@@ -2430,7 +2430,7 @@ const HELP = [
   { id: "safari", v: ["all"], c: () => PWA, q: "Mac oder iPad mit Safari?", k: "safari ipad iphone mac apple sieben tage home-bildschirm dock",
     a: `<p>Safari löscht Daten nach sieben Tagen ohne Nutzung – außer die App wurde über ${K("Teilen")} → ${K("Zum Home-Bildschirm")} (Mac: ${K("Zum Dock hinzufügen")}) abgelegt und wird nur von dort geöffnet.</p>` },
   { id: "offline", v: ["all"], c: () => PWA, q: "Funktioniert die App ohne Internet?", k: "offline internet wlan netz verbindung update aktualisierung neue version",
-    a: `<p>Ja, nach dem ersten Öffnen. Neue Versionen lädt sie, sobald wieder Internet besteht; die Daten bleiben erhalten.</p>` },
+    a: `<p>Ja, nach dem ersten Öffnen. Neue Versionen lädt sie, sobald wieder Internet besteht; dann bei ${K("Neue Version geladen")} auf ${K("Jetzt neu laden")} tippen bzw. klicken. Die Daten bleiben erhalten.</p>` },
   { id: "installieren", v: ["all"], q: "Wie wird die App eingerichtet?", k: "installieren einrichten startbildschirm desktop anleitung laptop ipad chrome edge",
     a: `<p>Siehe <a href="${esc(ANLEITUNG_URL)}" target="_blank" rel="noopener">Anleitung und Hinweise (PDF)</a>.</p>` },
 ].filter(h => !h.c || h.c());
