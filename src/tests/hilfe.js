@@ -36,7 +36,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     check(`${v}: Hilfe folgt der Ansicht`, (await page.textContent("#help-body h3")) === "Zu dieser Seite: Prüfung");
 
     // Suche mit Umschreibung
-    for (const [q, id] of [["ausdrucken", "papier"], ["krank", "fehlt"], ["Boegen drucken", "pdf"], ["Backup", "backup"], ["anderer Rechner", "umzug"], ["Tippfehler", "tippfehler"], ["Spanisch", "sprachen"], ["zu spät", "zuspaet"], ["Ladekabel", "pruefungstag"], ["Reihenfolge Notenliste", "excel"]]) {
+    for (const [q, id] of [["ausdrucken", "papier"], ["krank", "fehlt"], ["Boegen drucken", "pdf"], ["Backup", "backup"], ["anderer Rechner", "backup"], ["USB", "backup"], ["Tippfehler", "liste"], ["zu spät", "zuspaet"], ["Reihenfolge Notenliste", "excel"]]) {
       await page.fill("#help-q", q);
       const ids = await page.$$eval("#help-body details", x => x.map(d => d.dataset.help));
       check(`${v}: Suche „${q}“ findet ${id}`, ids.slice(0, 3).includes(id), ids.join(","));
@@ -51,9 +51,9 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     await page.waitForTimeout(300);
     check(`${v}: „Zeigen“ wechselt zu Ergebnisse und markiert den Knopf`, await page.evaluate(() => S.ui.view === "res" && document.querySelector('[data-act="export-xlsx"]').classList.contains("help-flash")));
     if (v === "sek1") await shot(page, "3_zeigen");
-    await page.fill("#help-q", "tippfehler");
-    await page.click('#help-body details[data-help="tippfehler"] summary');
-    await page.click('#help-body details[data-help="tippfehler"] [data-act="help-show"]'); await page.waitForTimeout(300);
+    await page.fill("#help-q", "Gruppennummer");
+    await page.click('#help-body details[data-help="gruppen"] summary');
+    await page.click('#help-body details[data-help="gruppen"] [data-act="help-show"]'); await page.waitForTimeout(300);
     check(`${v}: „Zeigen“ in der Planung (aufklappbarer Bereich)`, await page.evaluate(() => S.ui.view === "plan" && !!document.querySelector("summary.help-flash")));
     await page.fill("#help-q", "");
 
