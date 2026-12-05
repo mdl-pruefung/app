@@ -5,8 +5,9 @@
   persoenlich  für Christoph: zusätzlich alles zwischen den PRIVAT-Markierungen (siehe unten)
 
 Aufruf:
-  python3 src/assemble.py             baut docs/ komplett neu (Web-App für GitHub Pages + HTML-Dateien zum Herunterladen)
-  python3 src/assemble.py <ordner>    schreibt nur die sechs HTML-Dateien (ohne Internet lauffähig) in <ordner>
+  python3 src/assemble.py             baut docs/ komplett neu (Web-App für GitHub Pages)
+  python3 src/assemble.py <ordner>    schreibt die sechs HTML-Dateien (ohne Internet lauffähig) in <ordner> –
+                                      werden nicht mehr verteilt, nur noch für Tests und Notfälle
 
 PRIVAT-Markierungen in app.src.html (nur in der persönlichen Fassung enthalten, in der Kollegiumsfassung entfernt):
   HTML:        <!--PRIVAT--> … <!--/PRIVAT-->

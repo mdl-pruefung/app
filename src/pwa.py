@@ -1,10 +1,8 @@
 """Baut docs/ für GitHub Pages:
   docs/index.html                 Startseite für das Kollegium (Web-App und Dateien zum Herunterladen)
   docs/kollegium/<stufe>/         Web-App Kollegium (alles eingebettet, läuft offline)
-  docs/dateien/*.html             HTML-Dateien Kollegium (ohne Internet, z. B. für Teams)
   docs/<stufe>/                   Web-App persönlich (Christoph) – bisherige Adressen, damit die Apps auf dem iPad weiterlaufen
   docs/persoenlich/index.html     Startseite persönlich
-  docs/persoenlich/dateien/*.html HTML-Dateien persönlich
 Jede Stufe ist eine eigene Home-Bildschirm-App mit eigenem Speicher.
 """
 import hashlib, json, os
@@ -103,29 +101,27 @@ ol, ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .92rem
 </style></head><body><main>
 <h1>Mündliche Kommunikationsprüfung__TAG__</h1>
 <p class="note">Bewertung nach den Rastern des Landes NRW für die modernen Fremdsprachen – Sek I, EF und Q-Phase.</p>
-<h2>Als Web-App (iPad und Laptop)</h2>
+<h2>Stufe wählen</h2>
 <div class="apps">__APPS__</div>
-<p class="note"><b>iPad:</b> einmal mit Internet öffnen, dann in Safari „Teilen“ → „Zum Home-Bildschirm“. Ab dann nur noch über das Symbol öffnen – die App läuft auch ohne Internet und holt sich neue Versionen von selbst.</p>
-<p class="note"><b>Laptop:</b> am besten in Chrome oder Edge öffnen und über das Symbol „App installieren“ in der Adresszeile als App ablegen (Mac mit Safari: „Ablage“ → „Zum Dock hinzufügen“). Nach dem ersten Öffnen geht es auch ohne Internet.</p>
-<h2>Als Datei (ohne Internet)</h2>
-<div class="files">__FILES__</div>
-<p class="note">Die Datei speichern und per Doppelklick im Browser öffnen. Sie wird nicht von selbst aktualisiert – neue Versionen gibt es immer hier.</p>
+<h2>Einrichten</h2>
+<p class="note"><b>Laptop:</b> in Edge oder Chrome öffnen und über das Symbol „App installieren“ in der Adresszeile als App ablegen (Mac mit Safari: „Ablage“ → „Zum Dock hinzufügen“, danach nur über das Dock-Symbol öffnen).</p>
+<p class="note"><b>iPad:</b> in Safari öffnen, „Teilen“ → „Zum Home-Bildschirm“, danach nur noch über das Symbol öffnen.</p>
+<p class="note">Nach dem ersten Öffnen läuft die App auch ohne Internet und holt sich Updates von selbst; die eingegebenen Prüfungen bleiben dabei unverändert.</p>
 <h2>Gut zu wissen</h2>
 <ul>
 <li>Alle Namen und Bewertungen bleiben auf dem jeweiligen Gerät, im jeweiligen Browser. Hier liegt nur das Programm.</li>
-<li>Web-App und Datei haben getrennte Speicher. Zum Umziehen in der alten Fassung „Daten-Backup anlegen“ und in der neuen „Sicherung wiederherstellen“.</li>
+<li>Vor dem ersten Einsatz die App einmal in Ruhe mit einer Probeprüfung ausprobieren.</li>
+<li>Nach jedem Prüfungstag „Daten-Backup anlegen“. Mit „Sicherung wiederherstellen“ lässt sich das Backup auch auf einem anderen Gerät einlesen.</li>
 <li>Nicht im privaten Fenster bzw. Inkognito-Modus verwenden – dort sind alle Eingaben nach dem Schließen weg.</li>
-<li><b>Firefox</b> speichert für jede HTML-Datei getrennt (je Ordner und Dateiname). Eine neue Version deshalb unter demselben Namen an dieselbe Stelle speichern und die alte damit ersetzen – sonst erscheinen die bisherigen Prüfungen scheinbar leer. Im Zweifel vorher „Daten-Backup anlegen“.</li>
 </ul>
 </main></body></html>
 """
 
 
-def landing(apps, files, tag):
+def landing(apps, tag):
     a = "".join(f'<a class="app" href="{href}">{label} <span>öffnen →</span></a>' for href, label in apps)
-    f = "".join(f'<a class="file" href="{href}" download>{label}</a>' for href, label in files)
     return (PAGE.replace("__TITLE__", "Mündliche Kommunikationsprüfung – Bewertung" + (" (persönlich)" if tag else ""))
-                .replace("__TAG__", f' <span class="tag">{tag}</span>' if tag else "").replace("__APPS__", a).replace("__FILES__", f))
+                .replace("__TAG__", f' <span class="tag">{tag}</span>' if tag else "").replace("__APPS__", a))
 
 
 def write(path, text):
@@ -138,7 +134,6 @@ def build_site(out, build, variants, editions, offline_name):
     open(os.path.join(out, ".nojekyll"), "w").close()
     # Adressen: Kollegium unter kollegium/<stufe>/, persönlich unter <stufe>/ (wie bisher)
     app_dir = {"kollegium": lambda v: os.path.join("kollegium", DIRS[v]), "persoenlich": lambda v: DIRS[v]}
-    file_dir = {"kollegium": "dateien", "persoenlich": os.path.join("persoenlich", "dateien")}
     for ed in editions:
         for v, info in variants.items():
             d = os.path.join(out, app_dir[ed](v)); os.makedirs(d, exist_ok=True)
@@ -155,13 +150,9 @@ def build_site(out, build, variants, editions, offline_name):
                    "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
             write(os.path.join(d, "manifest.webmanifest"), json.dumps(man, ensure_ascii=False, indent=1))
             for s in (180, 192, 512): icon(os.path.join(d, f"icon-{s}.png"), s, LABEL[v])
-            off = build(v, ed)
-            write(os.path.join(out, file_dir[ed], offline_name(v, ed)), off)
-            print(ed, v, f"Web-App {len(page)//1024} KB ({ver}), Datei {len(off)//1024} KB")
+            print(ed, v, f"Web-App {len(page)//1024} KB ({ver})")
     names = {"sek1": "Sek I", "ef": "EF", "q": "Q-Phase"}
     write(os.path.join(out, "index.html"), landing(
-        [(f"kollegium/{DIRS[v]}/", names[v]) for v in variants],
-        [(f"dateien/{offline_name(v, 'kollegium')}", f"{names[v]} (Datei)") for v in variants], ""))
+        [(f"kollegium/{DIRS[v]}/", names[v]) for v in variants], ""))
     write(os.path.join(out, "persoenlich", "index.html"), landing(
-        [(f"../{DIRS[v]}/", names[v]) for v in variants],
-        [(f"dateien/{offline_name(v, 'persoenlich')}", f"{names[v]} (Datei)") for v in variants], "persönlich"))
+        [(f"../{DIRS[v]}/", names[v]) for v in variants], "persönlich"))

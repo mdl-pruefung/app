@@ -10,6 +10,6 @@
 - **Abwärtskompatibel bleiben:** Mit älteren HTML-Dateien wurden schon echte Prüfungen gemacht (u. a. Q-Phase). Sicherungen, Prüfungspläne und Zeitraster (JSON) werden am Inhalt erkannt, nicht am Dateinamen – Format nur erweitern, nie umbauen; nach Änderungen alt ↔ neu gegenseitig einlesen testen.
 - **Firefox** trennt den Speicher je HTML-Datei (Pfad); neue Version also unter demselben Namen an dieselbe Stelle (siehe README).
 - Nie „Beta“ nennen. Die App sendet nie Daten (an niemanden); Export nur als Datei.
-- Vor dem Veröffentlichen: `node src/tests/generalprobe.js <html> <sek1|ef|q> <ordner>` und `python3 src/tests/generalprobe_pruefen.py <ordner> <stufe>` für alle drei Stufen; bei Web-App-Änderungen `node src/tests/pw_pwa.js docs 8790`.
-- HTML-Dateien für Christoph nach jedem Update mitliefern (beide Fassungen, aus `docs/dateien/` und `docs/persoenlich/dateien/`).
+- Vor dem Veröffentlichen: `python3 src/assemble.py /tmp/test`, dann `node src/tests/generalprobe.js <html aus /tmp/test> <sek1|ef|q> <ordner>` und `python3 src/tests/generalprobe_pruefen.py <ordner> <stufe>` für alle drei Stufen; bei Web-App-Änderungen `node src/tests/pw_pwa.js docs 8790`.
+- Verteilt wird nur noch die Web-App. HTML-Dateien (`python3 src/assemble.py <ordner>`) nur noch für Tests und auf ausdrücklichen Wunsch.
 - Gesamtsystem (Notenlisten, Add-in, Schnittstellen): Repo `CT89324/toolsForSchool`, v. a. `SCHNITTSTELLEN.md` §3 und `IDEEN.md` Abschnitt F.
