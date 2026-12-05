@@ -2350,6 +2350,9 @@ const LISTE = SEK2 ? "Kursliste" : "Klassenliste";
 const ANLEITUNG_URL = PWA ? new URL((location.pathname.includes("/kollegium/") ? "../../" : "../") + "anleitung.pdf", location.href).href : "https://mdl-pruefung.github.io/app/anleitung.pdf";
 // v: Ansichten, in denen die Frage oben steht ("all" = Allgemein); show: Stellen für „Zeigen“ (Ansicht, CSS-Selektor oder @Text, Alternativen mit ||)
 const HELP = [
+  { id: "papier", v: ["plan"], q: "Wer auf Papier bewerten möchte – wie kommen Namen und Datum auf die Bögen?", k: "papier drucken leer leere bogen bögen ausdruck kopierer ausdrucken namen datum handschriftlich",
+    a: `<p>${K("Leere Bögen mit Namen (Druck-PDF)")} – dafür genügt die Namensliste, Zeiten und Gruppen sind nicht nötig.</p>`,
+    show: [{ v: "plan", sel: "[data-act=print-blank]" }] },
   { id: "namen", v: ["plan"], q: "Wie kommen die Namen in die App?", k: "namensliste schülerliste klassenliste kursliste einfügen kopieren import csv excel schild",
     a: `<p>Unter ${K("2 · Namensliste")} einfügen – eine Person pro Zeile oder Nach- und Vorname als zwei Spalten aus Excel, z. B. aus einem SchILD-Export. Mit ${K("Übernehmen")} stehen die Namen in der Liste.</p>`,
     show: [{ v: "plan", sel: "#imp-paste||[data-act=imp-open]" }] },
@@ -2368,9 +2371,6 @@ const HELP = [
   { id: "fehlt", v: ["plan", "run"], q: "Jemand fehlt – was nun?", k: "fehlt fehlen krank abwesend nachprüfung nachtermin nachholen ersatztermin anwesend anwesenheit",
     a: `<p>Im Reiter ${K("Prüfung")} vor Beginn der Gruppe den Haken bei ${K("anwesend")} entfernen. In der Planung dann ${K("Nachprüfung anlegen")} und das Datum eintragen.</p>`,
     show: [{ v: "run", sel: "[data-present]" }, { v: "plan", sel: "[data-act=make-nach]" }] },
-  { id: "papier", v: ["plan"], q: "Wer auf Papier bewerten möchte – wie kommen Namen und Datum auf die Bögen?", k: "papier drucken leer leere bogen bögen ausdruck kopierer ausdrucken namen datum handschriftlich",
-    a: `<p>${K("Leere Bögen mit Namen (Druck-PDF)")} – dafür genügt die Namensliste, Zeiten und Gruppen sind nicht nötig.</p>`,
-    show: [{ v: "plan", sel: "[data-act=print-blank]" }] },
   { id: "plan-teilen", v: ["plan"], q: "Wie bekommt eine weitere Lehrkraft den Plan in ihre App?", k: "zweitprüfer zweitprüferin kollege kollegin teilen weitergeben prüfungsplan übertragen laden",
     a: `<p>${K("Prüfungsplan als Datei speichern")} und weitergeben; die andere Lehrkraft wählt in derselben App ${K("Prüfungsplan laden")}. Übertragen werden Namen, Gruppen und Zeiten, keine Bewertungen.</p>`,
     show: [{ v: "plan", sel: "[data-act=plan-export]" }] },
