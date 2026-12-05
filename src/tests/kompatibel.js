@@ -7,7 +7,7 @@ let ok = 0, fail = 0; const check = (n, c, i) => { if (c) { ok++; console.log("O
 async function ctxNew(b) { const c = await b.newContext({ acceptDownloads: true, locale: "de-DE", viewport: { width: 1400, height: 900 } }); await c.addInitScript({ path: MOCK }); return c; }
 async function open(c, f) { const p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(String(e))); await p.goto("file://" + f); await p.waitForSelector("#app .card"); return p; }
 async function dl(p, fn, name) { const [d] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), fn()]); const f = path.join(OUT, name); await d.saveAs(f); await p.waitForTimeout(200); return f; }
-async function table(p) { await p.click('.tab[data-view="res"]'); await p.waitForTimeout(200); return p.$$eval("#app table tbody tr", trs => trs.map(tr => [...tr.querySelectorAll("td")].slice(0, 8).map(td => td.textContent.trim()).join("|"))); }
+async function table(p) { await p.click('.tab[data-view="res"]'); await p.waitForTimeout(200); return p.$eval("#app table", t => [...t.tBodies[0].rows].map(tr => [...tr.querySelectorAll("td")].slice(0, 8).map(td => td.textContent.trim()).join("|"))); }   // nur die Ergebnistabelle (ältere Fassungen hatten darunter noch eine Tendenz-Tabelle)
 async function makeExam(p, klasse) {
   await p.fill("#imp-paste", "Adler, Frieda\nBerger, Konstantin\nCordes, Merle\nDąbrowski, Kacper\nEbert, Leni\nFalk, Vincent"); await p.click('[data-act="imp-add"]');
   await p.fill("#datum", "2026-11-20"); await p.dispatchEvent("#datum", "change");
