@@ -2387,8 +2387,7 @@ const HELP = [
     a: `<p>Anwesenheit prüfen, Sitzordnung mit den Pfeilen festlegen, ${K("Prüfung beginnen")}. Dann je Person ${K("Teil 1")} und gemeinsam ${K("Teil 2 · Gespräch")} bewerten.</p>`,
     show: [{ v: "run", sel: "#g-pick" }] },
   { id: "sitz", v: ["run"], q: "Wozu dient die Sitzordnung?", k: "sitzordnung platz sitzplatz links rechts pfeile spalten",
-    a: `<p>Sie legt fest, in welcher Reihenfolge die Notizspalten in Teil 2 nebeneinanderstehen – genau so, wie die Gruppe von links nach rechts sitzt. So lässt sich im Gespräch mitschreiben, ohne nach Namen zu suchen.</p>
-      <p>Am besten wird sie festgelegt, wenn die Gruppe Platz genommen hat; mit den Pfeilen lässt sie sich jederzeit umstellen, auch während der Prüfung.</p>`,
+    a: `<p>Die Notizspalten in Teil 2 stehen in der Reihenfolge der Sitzordnung von links nach rechts. Mit den Pfeilen lässt sie sich jederzeit umstellen, auch während der Prüfung.</p>`,
     show: [{ v: "run", sel: ".seat-btn" }] },
   { id: "zuspaet", v: ["run"], q: "Jemand kommt zu spät oder soll in eine andere Gruppe?", k: "zu spät verspätet später andere gruppe hinzufügen dazunehmen tauschen spontan",
     a: `<p>Vor Beginn der Gruppe über ${K("+ Person hinzufügen")} dazunehmen.</p>`,
@@ -2419,8 +2418,7 @@ const HELP = [
       <p>Zurückholen oder auf ein anderes Gerät übertragen: in der Planung ${K("Sicherung wiederherstellen")}. Dabei wird nichts gelöscht.</p>`,
     show: [{ v: "", sel: "#quick-backup" }] },
   { id: "pruefungstag", v: ["all"], q: "Was sollte am Prüfungstag bereitliegen?", k: "prüfungstag vorbereitung ladekabel akku strom ausfall notfall papier stift absturz",
-    a: `<p>Das Ladekabel und für den Notfall einige leere Bögen auf Papier und ein Stift – fällt das Gerät aus, geht es analog weiter.</p>
-      <p>Zwischendurch, etwa nach jeder Nachbesprechung, ${K("Daten-Backup anlegen")}.</p>` },
+    a: `<p>Ladekabel sowie für den Notfall einige leere Bögen und ein Stift.</p>` },
   { id: "weitere", v: ["all"], q: `Wie wird eine Prüfung für ${SEK2 ? "einen weiteren Kurs" : "eine weitere Klasse"} angelegt?`, k: "neue prüfung weitere klasse kurs wechseln meine prüfungen anlegen öffnen",
     a: `<p>Oben links auf den Namen der Prüfung tippen, dann ${K("Neue Prüfung anlegen")}. Die bisherige bleibt erhalten.</p>`,
     show: [{ v: "", sel: "#exam-chip" }] },
@@ -2428,23 +2426,19 @@ const HELP = [
     a: `<p>In ${K("Meine Prüfungen")} bei der Vorjahresprüfung ${K("Folgejahr …")} – gleiche Namen und Gruppen, ohne Bewertungen.</p>`,
     show: [{ v: "", sel: "#exam-chip" }] },
   { id: "wechseln", v: ["all"], q: "Darf zwischendurch zwischen den Reitern gewechselt werden?", k: "reiter wechseln hin und her zurück kaputt verloren planung prüfung nachbesprechung ergebnisse",
-    a: `<p>Ja, jederzeit. Alle Eingaben sind sofort gespeichert; beim Wechseln geht nichts verloren – etwa um zwischen zwei Gruppen in der Nachbesprechung nachzusehen oder in der Planung eine Nachprüfung anzulegen.</p>` },
+    a: `<p>Ja, jederzeit. Alle Eingaben sind sofort gespeichert.</p>` },
   { id: "drei", v: ["all"], q: "Warum gibt es drei Apps?", k: "sek ef q-phase oberstufe stufe drei apps getrennt",
-    a: `<p>Sek I, EF und Q-Phase nutzen unterschiedliche Bewertungsbögen und Notenschlüssel – in der Q-Phase mit Notenpunkten. Deshalb gibt es für jede eine eigene App.</p>
-      <p>Jede App speichert ihre Prüfungen getrennt; ${K("Meine Prüfungen")} zeigt nur die der geöffneten App.</p>` },
+    a: `<p>Sek I, EF und Q-Phase haben unterschiedliche Bögen und Notenschlüssel. Jede App speichert ihre Prüfungen getrennt; ${K("Meine Prüfungen")} zeigt nur die der geöffneten App.</p>` },
   { id: "sprachen", v: ["all"], q: "Gilt die App auch für andere Fremdsprachen?", k: "französisch spanisch italienisch russisch niederländisch türkisch fach sprache fremdsprache englisch",
-    a: `<p>Ja. Die Bewertungsraster des Landes NRW gelten für alle modernen Fremdsprachen; die Bögen sind dieselben.</p>
-      <p>${esc(FACH_HINT)}</p>` },
+    a: `<p>Ja, die Bewertungsraster gelten für alle modernen Fremdsprachen. ${esc(FACH_HINT)}</p>` },
   { id: "weg", v: ["all"], q: "Die Daten sind weg – was tun?", k: "weg verloren verschwunden leer fehlen daten nicht mehr da gelöscht papierkorb zurückholen",
     a: `<p>Richtige App (Sek I, EF, Q-Phase) und derselbe Browser? Versehentlich Gelöschtes liegt ${TRASH_LABEL} lang im Papierkorb unter ${K("Meine Prüfungen")}. Sonst das letzte Daten-Backup über ${K("Sicherung wiederherstellen")} einlesen.</p>` },
   { id: "privat", v: ["all"], q: "Warum nicht im privaten Fenster bzw. Inkognito-Modus?", k: "privat privates inkognito fenster",
-    a: `<p>Im privaten Fenster bzw. Inkognito-Modus löscht der Browser beim Schließen alles, was dort gespeichert wurde – also auch alle Namen und Bewertungen.</p>
-      <p>Die App daher immer im normalen Fenster oder als installierte App nutzen.</p>` },
+    a: `<p>Dort löscht der Browser beim Schließen alle Eingaben.</p>` },
   { id: "safari", v: ["all"], c: () => PWA, q: "Mac oder iPad mit Safari?", k: "safari ipad iphone mac apple sieben tage home-bildschirm dock",
     a: `<p>Safari löscht Daten nach sieben Tagen ohne Nutzung – außer die App wurde über ${K("Teilen")} → ${K("Zum Home-Bildschirm")} (Mac: ${K("Zum Dock hinzufügen")}) abgelegt und wird nur von dort geöffnet.</p>` },
   { id: "offline", v: ["all"], c: () => PWA, q: "Funktioniert die App ohne Internet?", k: "offline internet wlan netz verbindung update aktualisierung neue version",
-    a: `<p>Ja. Nach dem ersten Öffnen ist die App auf dem Gerät gespeichert und läuft auch ohne Verbindung, etwa in einem Raum ohne WLAN.</p>
-      <p>Neue Versionen lädt sie, sobald wieder Internet besteht; dann erscheint ${K("Neue Version geladen")}. Die Daten bleiben dabei erhalten.</p>` },
+    a: `<p>Ja, nach dem ersten Öffnen. Neue Versionen lädt sie, sobald wieder Internet besteht; die Daten bleiben erhalten.</p>` },
   { id: "installieren", v: ["all"], q: "Wie wird die App eingerichtet?", k: "installieren einrichten startbildschirm desktop anleitung laptop ipad chrome edge",
     a: `<p>Siehe <a href="${esc(ANLEITUNG_URL)}" target="_blank" rel="noopener">Anleitung und Hinweise (PDF)</a>.</p>` },
 ].filter(h => !h.c || h.c());
