@@ -1,5 +1,7 @@
 # Hinweise für Claude
 
+- Repo `mdl-pruefung/app` (bis 5.12.2026 `englisch`), veröffentlicht unter https://mdl-pruefung.github.io/app/ – für alle modernen Fremdsprachen, nicht nur Englisch. Interne Speichernamen enthalten weiter „Englisch“ und bleiben so.
+
 - **Eine Quelle, zwei Fassungen.** Änderungen nur in `src/app.src.html`, danach `python3 src/assemble.py` (baut `docs/` neu, beide Fassungen). `docs/` nie von Hand ändern.
   - Funktion für alle: normal einbauen.
   - Funktion nur für Christoph (z. B. Notenexport in seinen OneDrive-Ordner `Schule/Eingang` für das Notenlisten-Add-in): zwischen `<!--PRIVAT-->…<!--/PRIVAT-->` bzw. `/*PRIVAT*/…/*/PRIVAT*/`; im Code steht zusätzlich die Konstante `PRIVAT`.

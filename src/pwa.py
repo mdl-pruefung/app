@@ -101,7 +101,8 @@ a.file { padding: .5rem .8rem; border: 1px solid var(--blue); border-radius: 8px
 .tag { display:inline-block; font-size:.75rem; font-weight:700; color:var(--blue); border:1px solid var(--blue); border-radius:999px; padding:.05rem .5rem; vertical-align:middle; }
 ol, ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .92rem; }
 </style></head><body><main>
-<h1>Mündliche Prüfung Englisch__TAG__</h1>
+<h1>Mündliche Kommunikationsprüfung__TAG__</h1>
+<p class="note">Bewertung nach den Rastern des Landes NRW für die modernen Fremdsprachen – Sek I, EF und Q-Phase.</p>
 <h2>Als Web-App (iPad und Laptop)</h2>
 <div class="apps">__APPS__</div>
 <p class="note"><b>iPad:</b> einmal mit Internet öffnen, dann in Safari „Teilen“ → „Zum Home-Bildschirm“. Ab dann nur noch über das Symbol öffnen – die App läuft auch ohne Internet und holt sich neue Versionen von selbst.</p>
@@ -113,7 +114,7 @@ ol, ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .92rem
 <ul>
 <li>Alle Namen und Bewertungen bleiben auf dem jeweiligen Gerät, im jeweiligen Browser. Hier liegt nur das Programm.</li>
 <li>Web-App und Datei haben getrennte Speicher. Zum Umziehen in der alten Fassung „Daten-Backup anlegen“ und in der neuen „Sicherung wiederherstellen“.</li>
-<li>Nicht im privaten Fenster verwenden – dort sind alle Eingaben nach dem Schließen weg.</li>
+<li>Nicht im privaten Fenster bzw. Inkognito-Modus verwenden – dort sind alle Eingaben nach dem Schließen weg.</li>
 <li><b>Firefox</b> speichert für jede HTML-Datei getrennt (je Ordner und Dateiname). Eine neue Version deshalb unter demselben Namen an dieselbe Stelle speichern und die alte damit ersetzen – sonst erscheinen die bisherigen Prüfungen scheinbar leer. Im Zweifel vorher „Daten-Backup anlegen“.</li>
 </ul>
 </main></body></html>
@@ -123,7 +124,7 @@ ol, ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .92rem
 def landing(apps, files, tag):
     a = "".join(f'<a class="app" href="{href}">{label} <span>öffnen →</span></a>' for href, label in apps)
     f = "".join(f'<a class="file" href="{href}" download>{label}</a>' for href, label in files)
-    return (PAGE.replace("__TITLE__", "Mündliche Prüfung Englisch – Bewertung" + (" (persönlich)" if tag else ""))
+    return (PAGE.replace("__TITLE__", "Mündliche Kommunikationsprüfung – Bewertung" + (" (persönlich)" if tag else ""))
                 .replace("__TAG__", f' <span class="tag">{tag}</span>' if tag else "").replace("__APPS__", a).replace("__FILES__", f))
 
 

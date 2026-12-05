@@ -1,4 +1,4 @@
-# Bewertung mündliche Prüfung Englisch
+# Bewertung mündlicher Kommunikationsprüfungen (moderne Fremdsprachen)
 
 Web-App zur Bewertung mündlicher Kommunikationsprüfungen (Sek I, EF, Q-Phase).
 Alle Namen und Bewertungen bleiben auf dem jeweiligen Gerät – hier liegt nur das Programm.
@@ -7,7 +7,7 @@ Alle Namen und Bewertungen bleiben auf dem jeweiligen Gerät – hier liegt nur 
 
 | | Kollegium | persönlich (Christoph) |
 |---|---|---|
-| Web-App | `…/englisch/` → `kollegium/sek1/`, `kollegium/ef/`, `kollegium/q/` | `…/englisch/sek1/`, `ef/`, `q/` (bisherige Adressen) |
+| Web-App | [mdl-pruefung.github.io/app/](https://mdl-pruefung.github.io/app/) → `kollegium/sek1/`, `kollegium/ef/`, `kollegium/q/` | `…/app/sek1/`, `ef/`, `q/` |
 | HTML-Dateien | `docs/dateien/` (auch auf der Startseite zum Herunterladen) | `docs/persoenlich/dateien/` |
 | Inhalt | alle gemeinsamen Funktionen | zusätzlich alles zwischen den PRIVAT-Markierungen |
 
