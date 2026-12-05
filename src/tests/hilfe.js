@@ -36,7 +36,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
     check(`${v}: Hilfe folgt der Ansicht`, (await page.textContent("#help-body h3")) === "Zu dieser Seite: Prüfung");
 
     // Suche mit Umschreibung
-    for (const [q, id] of [["ausdrucken", "papier"], ["krank", "fehlt"], ["Boegen drucken", "pdf"], ["Backup", "backup"], ["anderer Rechner", "backup"], ["USB", "backup"], ["Tippfehler", "liste"], ["zu spät", "zuspaet"], ["Reihenfolge Notenliste", "excel"], ["Spanisch", "sprachen"], ["Sitzordnung", "sitz"], ["Inkognito", "privat"]]) {
+    for (const [q, id] of [["ausdrucken", "papier"], ["krank", "fehlt"], ["Boegen drucken", "pdf"], ["Backup", "backup"], ["anderer Rechner", "backup"], ["USB", "backup"], ["Tippfehler", "liste"], ["zu spät", "zuspaet"], ["Reihenfolge Notenliste", "excel"], ["Spanisch", "sprachen"], ["Sitzordnung", "sitz"], ["Inkognito", "privat"], ["Ladekabel", "pruefungstag"]]) {
       await page.fill("#help-q", q);
       const ids = await page.$$eval("#help-body details", x => x.map(d => d.dataset.help));
       check(`${v}: Suche „${q}“ findet ${id}`, ids.slice(0, 3).includes(id), ids.join(","));
