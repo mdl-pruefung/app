@@ -2359,7 +2359,7 @@ const HELP = [
   { id: "namen", v: ["plan"], q: "Wie kommen die Namen in die App?", k: "namensliste schülerliste klassenliste kursliste einfügen kopieren import csv excel",
     a: `<p>Unter ${K("2 · Namensliste")} die Namen einfügen – eine Person pro Zeile, z. B. „Becker, Ida“. Nachname und Vorname dürfen auch als zwei Spalten aus Excel kopiert werden. Alternativ lässt sich über ${K("Excel-/CSV-Datei wählen …")} eine Datei laden.</p>
       <p>Die App zeigt, was sie erkannt hat; mit ${K("Übernehmen")} stehen die Namen in der Liste. Stimmt die Erkennung nicht, hilft ${K("Falsch erkannt? Spalten anpassen")}.</p>
-      <p>Enthält die Liste schon eine Spalte „Gruppe“ mit Nummern, werden auch die Gruppen übernommen.</p>`,
+      <p>Am einfachsten ist ein Export aus SchILD über das Sekretariat statt Abtippen. Eine mitkopierte Überschriftenzeile erkennt die App. Enthält die Liste schon eine Spalte „Gruppe“ mit Nummern, werden auch die Gruppen übernommen.</p>`,
     show: [{ v: "plan", sel: "#imp-paste||[data-act=imp-open]" }] },
   { id: "tippfehler", v: ["plan"], q: "Ein Name ist falsch geschrieben – wo lässt er sich ändern?", k: "tippfehler korrigieren umbenennen schreibweise ändern name",
     a: `<p>Unter ${K("3 · Gruppen und Prüfungszeiten")} den Bereich ${K("Liste bearbeiten (Namen, Gruppennummer)")} aufklappen und den Namen direkt korrigieren. Gruppe und Bewertung bleiben dabei erhalten.</p>`,
@@ -2399,18 +2399,22 @@ const HELP = [
     show: [{ v: "plan", sel: "[data-act=plan-export]" }] },
   { id: "schreiben", v: ["plan"], q: "Wie entstehen das Schreiben ans Kollegium und der Zeitplan?", k: "brief schreiben word kollegium zeitplan schüler unterricht docx aushang",
     a: `<p>Im Abschnitt ${K("5 · Schreiben ans Kollegium und Zeitplan für die Schüler")} ${GROUP_WORD}, Erstprüfer:in und gegebenenfalls den Raum eintragen und den Text bei Bedarf anpassen. ${K("Schreiben ans Kollegium (Word)")} und ${K("Zeitplan für die Schüler (Word)")} erzeugen je eine Word-Datei mit der Zeittabelle.</p>
-      <p>Vorher Prüfungstag und Zeiten eintragen – sie stehen in beiden Dateien. ${K("Text zurücksetzen")} stellt den ursprünglichen Text wieder her.</p>`,
+      <p>Vorher Prüfungstag und Zeiten eintragen – sie stehen in beiden Dateien. ${K("Text zurücksetzen")} stellt den ursprünglichen Text wieder her.</p>
+      <p>Wer die Gruppen früh in der App einteilt, kann den Zeitplan gleich an die Schüler:innen weitergeben. Änderungen in der Word-Datei fließen nicht in die App zurück – Zeiten und Gruppen daher besser in der App ändern und die Datei neu erstellen.</p>`,
     show: [{ v: "plan", sel: "[data-act=letter-docx]" }] },
   { id: "ablauf", v: ["run"], q: "Wie läuft eine Gruppe ab?", k: "ablauf reihenfolge beginnen starten gruppe teil weiter nächste",
     a: `<p>Oben die Gruppe wählen oder mit ← → blättern. Zuerst ${K("Anwesenheit und Sitzordnung")} prüfen, dann ${K("Prüfung beginnen")}.</p>
       <p>Danach gibt es für jede Person einen Reiter ${K("Teil 1")} und für alle zusammen ${K("Teil 2 · Gespräch")}. Ein ✓ zeigt, was vollständig bewertet ist. Am Ende führt ${K("Zur nächsten Gruppe →")} weiter.</p>`,
     show: [{ v: "run", sel: "#g-pick" }] },
+  { id: "zuspaet", v: ["run"], q: "Jemand kommt zu spät oder soll in eine andere Gruppe – geht das noch?", k: "zu spät verspätet später andere gruppe hinzufügen dazunehmen tauschen spontan",
+    a: `<p>Ja, solange die Gruppe noch nicht begonnen hat: unter ${K("Anwesenheit und Sitzordnung")} über ${K("+ Person hinzufügen")} jemanden aus der Namensliste dazunehmen. Wer schon Punkte hat oder in einer laufenden Gruppe ist, steht dort nicht zur Auswahl.</p>`,
+    show: [{ v: "run", sel: "#att-add" }] },
   { id: "bewerten", v: ["run"], q: "Wie wird bewertet?", k: "bewerten punkte kreuz ankreuzen kriterien kästchen inhalt darstellung raster",
     a: `<p>Für die inhaltliche Leistung die Punktzahl in der linken Spalte antippen, für die Darstellungsleistung je Kriterium ein Kästchen in der Tabelle. Erneutes Antippen hebt die Auswahl wieder auf.</p>
       <p>Darunter stehen die Teilsummen; „offen“ zeigt, wie viele Kriterien noch fehlen. In Teil 2 stehen die Punkte als Knöpfe unter den Notizspalten, die Beschreibung der gewählten Stufe erscheint darunter.</p>`,
     show: [{ v: "run", sel: ".inhalt||.mini||[data-act=g-start]" }] },
   { id: "sitz", v: ["run"], q: "Wozu dient die Sitzordnung?", k: "sitzordnung platz sitzplatz links rechts pfeile spalten",
-    a: `<p>Sie bestimmt die Reihenfolge der Spalten in Teil 2: Die Notizen stehen so nebeneinander, wie die Schüler:innen von links nach rechts sitzen. Mit den Pfeilen lässt sie sich jederzeit umstellen – auch während der Prüfung.</p>`,
+    a: `<p>Sie bestimmt die Reihenfolge der Spalten in Teil 2: Die Notizen stehen so nebeneinander, wie die Schüler:innen von links nach rechts sitzen. Am besten wird sie festgelegt, wenn die Gruppe Platz genommen hat; mit den Pfeilen lässt sie sich jederzeit umstellen – auch während der Prüfung.</p>`,
     show: [{ v: "run", sel: ".seat-btn" }] },
   { id: "notizen", v: ["run"], q: "Wohin mit den Notizen – und passen sie auf den Bogen?", k: "notizen stichworte begründung text protokoll zeilen lang platz schreiben",
     a: `<p>In das Feld ${K("Begründung / Stichworte")}. Darunter steht, wie viel Platz der Text auf dem Bogen braucht, z. B. „12 von ${noteBox(1).lines} Zeilen im Bogen“. Wird die Anzeige rot, ist der Text zu lang; im PDF wird er dann kleiner gesetzt.</p>`,
@@ -2418,23 +2422,24 @@ const HELP = [
   { id: "aendern", v: ["run", "rev"], q: "Lässt sich eine Bewertung nachträglich ändern?", k: "ändern korrigieren nachträglich falsch verklickt rückgängig",
     a: `<p>Ja, jederzeit – im Reiter ${K("Prüfung")} oder in der ${K("Nachbesprechung")}. Erneutes Antippen hebt eine Auswahl auf, ein anderes Kästchen ersetzt sie. Alles wird sofort gespeichert.</p>` },
   { id: "unvollstaendig", v: ["run", "rev", "res"], q: "Was bedeutet „unvollständig“?", k: "unvollständig offen gesamtpunktzahl leer keine note fehlen kriterien",
-    a: `<p>Es fehlen noch Kriterien. Teilsummen erscheinen sofort, Gesamtpunktzahl und ${isQ() ? "Notenpunkte" : "Note"} erst, wenn alle zehn Kriterien bewertet sind – je fünf in beiden Teilen. Im PDF bleibt die Gesamtpunktzahl dann leer.</p>` },
+    a: `<p>Es fehlen noch Kriterien. Teilsummen erscheinen sofort, Gesamtpunktzahl und ${isQ() ? "Notenpunkte" : "Note"} erst, wenn alle zehn Kriterien bewertet sind – je fünf in beiden Teilen. Im PDF bleibt die Gesamtpunktzahl dann leer. So kann ein vergessenes Kreuz nie zu einer falschen Note führen.</p>` },
   { id: "nachbesprechung", v: ["rev"], q: "Wozu dient die Nachbesprechung?", k: "nachbesprechung beratung finalisieren überblick bogen abschluss",
     a: `<p>Sie zeigt den vollständigen Bogen einer Person im Aufbau des Papierbogens – mit beiden Teilen, Gesamtpunktzahl und ${isQ() ? "Notenpunkten" : "Notenschlüssel"}. Links stehen alle Prüflinge mit ihrem Ergebnis; „unvollständig“ markiert, wo noch Kriterien fehlen.</p>
-      <p>Punkte und Notizen lassen sich hier nach der Beratung noch anpassen. ${K("Bogen als PDF …")} erzeugt den Bogen der angezeigten Person.</p>`,
+      <p>Teil 2 steht hier wie auf dem Papierbogen, nicht in Spalten nach Sitzordnung – praktisch, wenn mit jemandem beraten wird, der auf Papier bewertet hat. Punkte und Notizen lassen sich hier nach der Beratung noch anpassen. ${K("Bogen als PDF …")} erzeugt den Bogen der angezeigten Person.</p>`,
     show: [{ v: "rev", sel: ".revnav" }] },
   { id: "note", v: ["rev", "res"], q: isQ() ? "Wie werden die Notenpunkte berechnet?" : "Wie wird die Note berechnet?", k: "note noten berechnung berechnet notenschlüssel punkte notenpunkte schlüssel",
     a: isQ() ? `<p>Beide Teile ergeben zusammen höchstens 50 Punkte, je Teil 10 für den Inhalt und 15 für die Darstellung. Die Notenpunkte folgen der Tabelle unter dem Bogen (Anlage 19). Ist die inhaltliche Leistung oder die Darstellungsleistung ungenügend, gibt es höchstens 3 Notenpunkte.</p>`
       : `<p>Beide Teile ergeben zusammen höchstens 50 Punkte, je Teil 10 für den Inhalt und 15 für die Darstellung. Die Note folgt dem Notenschlüssel unter dem Bogen, z. B. 44–50 Punkte = sehr gut. Die Tendenz (+/−) richtet sich nach der Umrechnung unter ${K("Ergebnisse")} → ${K("Weitere Optionen")}; sie dient nur dem eigenen Überblick und wird nicht auf die Bewertungsbögen gedruckt.</p>`,
     show: [{ v: "rev", sel: ".gtable" }] },
-  { id: "excel", v: ["res"], q: "Wie kommen die Noten in eine Excel-Liste?", k: "excel notenliste liste export tabelle noten übertragen xlsx",
-    a: `<p>${K("Notenliste für Excel")} erzeugt eine Excel-Datei mit allen Prüflingen in alphabetischer Reihenfolge. Wer fehlt oder unvollständig bewertet ist, steht ohne Note und mit Vermerk darin.</p>`,
+  { id: "excel", v: ["res"], q: "Wie kommen die Noten in eine Excel-Liste?", k: "excel notenliste liste export tabelle noten übertragen xlsx kopieren einfügen reihenfolge schild",
+    a: `<p>${K("Notenliste für Excel")} erzeugt eine Excel-Datei mit allen Prüflingen in alphabetischer Reihenfolge. Wer fehlt oder unvollständig bewertet ist, steht ohne Note und mit Vermerk darin; Nachprüfungen sind enthalten.</p>
+      <p>Zum Übertragen in eine eigene Notenliste die Noten kopieren und einfügen. Vorher prüfen, ob die Namen dort in derselben Reihenfolge stehen – Umlaute oder Namenszusätze wie „von“ werden nicht überall gleich einsortiert.</p>`,
     show: [{ v: "res", sel: "[data-act=export-xlsx]" }] },
   { id: "pdf", v: ["res", "rev"], q: "Wie kommen die ausgefüllten Bögen als PDF heraus?", k: "pdf drucken ausdruck bögen bogen kopierer acrobat einzeln ausfüllbar zip verschicken",
     a: `<p>${K("Bögen als PDF …")} oben rechts öffnet eine Auswahl:</p>
       <ul><li><b>Welche Bögen?</b> alle bewerteten, alle oder eine Auswahl</li>
       <li><b>Wofür?</b> ${K("Zum Drucken")} – fertig für den Kopierer, als eine Datei oder je Person eine Datei – oder ${K("Zum Weiterbearbeiten")} – ausfüllbar in Acrobat Reader</li></ul>
-      <p>Einzelne Bögen gibt es auch über ${K("PDF …")} in der Tabelle der Ergebnisse oder ${K("Bogen als PDF …")} in der Nachbesprechung.</p>`,
+      <p>Die Bögen zum Weiterbearbeiten rechnen in Acrobat Reader mit: Werden dort Kreuze geändert, passen sich die Punktsummen an. Einzelne Bögen gibt es auch über ${K("PDF …")} in der Tabelle der Ergebnisse oder ${K("Bogen als PDF …")} in der Nachbesprechung.</p>`,
     show: [{ v: "", sel: "#pdf-export" }] },
   { id: "tendenz", v: ["res"], c: () => !isQ(), q: "Ab wie vielen Punkten gibt es Plus oder Minus?", k: "tendenz plus minus umrechnung grenze punkte bogen gedruckt pdf",
     a: `<p>Voreinstellung: Jede Notenstufe wird in Drittel geteilt, die 6 hat keine Tendenz. Unter ${K("Weitere Optionen")} → ${K("Umrechnung Punkte → Tendenz")} lässt sich das für diese Prüfung ändern; ${K("Voreinstellung wiederherstellen")} macht die Änderung rückgängig.</p>
@@ -2451,14 +2456,21 @@ const HELP = [
       <p>Die bisherige Prüfung bleibt erhalten; über dieselbe Liste wird zwischen den Prüfungen gewechselt.</p>`,
     show: [{ v: "", sel: "#exam-chip" }] },
   { id: "folgejahr", v: ["all"], c: () => VARIANT === "sek1", q: "Dieselbe Klasse wird im nächsten Jahr wieder geprüft – geht das schneller?", k: "nächstes jahr folgejahr wiederholen gleiche klasse übernehmen schuljahr",
-    a: `<p>In ${K("Meine Prüfungen")} bei der Prüfung aus dem Vorjahr ${K("Folgejahr …")} wählen. Es entsteht eine neue Prüfung mit denselben Namen und Gruppen – ohne Punkte, Notizen, Zeiten und Datum. Die Klassenbezeichnung wird hochgezählt (z. B. 8a → 9a) und lässt sich ändern.</p>`,
+    a: `<p>In ${K("Meine Prüfungen")} bei der Prüfung aus dem Vorjahr ${K("Folgejahr …")} wählen. Es entsteht eine neue Prüfung mit denselben Namen und Gruppen – ohne Punkte, Notizen, Zeiten und Datum. Die Klassenbezeichnung wird hochgezählt (z. B. 8a → 9a) und lässt sich ändern.</p>
+      <p>Hat sich die Klasse verändert, danach die aktuelle Klassenliste über ${K("Namensliste ergänzen oder korrigieren …")} einfügen und ${K("Liste abgleichen (ersetzen)")} wählen.</p>`,
     show: [{ v: "", sel: "#exam-chip" }] },
+  { id: "wechseln", v: ["all"], q: "Darf zwischendurch zwischen den Reitern gewechselt werden?", k: "reiter wechseln hin und her zurück kaputt verloren planung prüfung nachbesprechung ergebnisse",
+    a: `<p>Ja, jederzeit – etwa von der Prüfung in die Nachbesprechung und zurück oder noch einmal in die Planung, um eine Nachprüfung anzulegen. Dabei geht nichts verloren.</p>` },
+  { id: "pruefungstag", v: ["all"], q: "Was sollte am Prüfungstag bereitliegen?", k: "prüfungstag vorbereitung ladekabel akku strom ausfall notfall papier stift absturz",
+    a: `<p>Das Ladekabel und für den Notfall einige leere Bögen auf Papier und ein Stift – fällt das Gerät aus, geht es analog weiter. Nach jeder Nachbesprechung kurz ${K("Daten-Backup anlegen")}.</p>` },
   { id: "speicher", v: ["all"], q: "Wo werden die Daten gespeichert?", k: "speichern gespeichert daten datenschutz cloud server senden",
     a: `<p>Nur in diesem Browser auf diesem Gerät. Jede Eingabe wird sofort gespeichert – oben rechts steht dann ${K("Gespeichert")}. Die App sendet keine Daten, an niemanden.</p>
       <p>Ein anderes Gerät oder ein anderer Browser sieht diese Daten nicht. Deshalb regelmäßig ein Daten-Backup anlegen.</p>`,
     show: [{ v: "", sel: "#savetext" }] },
   { id: "backup", v: ["all"], q: "Wozu dient „Daten-Backup anlegen“?", k: "backup sicherung sichern datensicherung export datei",
     a: `<p>Der Knopf speichert alle Prüfungen dieser App in einer Datei. Damit lassen sich die Daten zurückholen, falls Browserdaten gelöscht werden, und auf ein anderes Gerät übertragen.</p>
+      <p>Wann? Spätestens am Ende jedes Prüfungstags, besser nach jeder Nachbesprechung. Darauf, dass die Daten bis zum nächsten Jahr im Browser bleiben, sollte sich niemand verlassen – nach einem Wechsel von Browser oder Gerät fehlen sie.</p>
+      <p>Die Datei enthält nur die Daten, keine Übersicht zum Ausdrucken. Am besten zuerst auf dem Gerät speichern und zusätzlich an einem zweiten Ort ablegen, z. B. in OneDrive.</p>
       <p>Liegt die letzte Sicherung länger als eine Woche zurück, ist der Knopf mit einem farbigen Punkt markiert.</p>`,
     show: [{ v: "", sel: "#quick-backup" }] },
   { id: "umzug", v: ["all"], q: "Wie kommen die Daten auf ein anderes Gerät?", k: "anderes gerät neuer rechner übertragen umziehen wiederherstellen zurückholen einlesen browser wechseln sicherung",
@@ -2466,7 +2478,7 @@ const HELP = [
       <p>Dabei wird nichts gelöscht: Prüfungen aus der Sicherung kommen hinzu. Ist eine Prüfung hier neuer als in der Sicherung, fragt die App nach.</p>`,
     show: [{ v: "plan", sel: "[data-act=restore-ask]" }] },
   { id: "papierkorb", v: ["all"], q: "Eine Prüfung wurde versehentlich gelöscht – lässt sie sich zurückholen?", k: "gelöscht löschen papierkorb zurückholen verschwunden versehentlich",
-    a: `<p>Ja. Gelöschte Prüfungen liegen ${TRASH_LABEL} lang im Papierkorb unter ${K("Meine Prüfungen")}. Dort ${K("Zurückholen")} wählen.</p>`,
+    a: `<p>Ja. Gelöschte Prüfungen liegen ${TRASH_LABEL} lang im Papierkorb unter ${K("Meine Prüfungen")}. Dort ${K("Zurückholen")} wählen. Das ist der Papierkorb der App, nicht der des Computers.</p>`,
     show: [{ v: "", sel: "#exam-chip" }] },
   { id: "weg", v: ["all"], q: "Die Daten sind weg – was tun?", k: "weg verloren verschwunden leer fehlen daten nicht mehr da",
     a: `<p>Zuerst prüfen, ob die richtige App geöffnet ist – Sek I, EF und Q-Phase speichern getrennt – und ob es derselbe Browser auf demselben Gerät ist. Ein privates Fenster bzw. der Inkognito-Modus vergisst beim Schließen alles.</p>
