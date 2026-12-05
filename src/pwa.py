@@ -101,7 +101,7 @@ ol, ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .92rem
 </style></head><body><main>
 <h1>Mündliche Kommunikationsprüfung__TAG__</h1>
 <p class="note">Bewertung nach den Rastern des Landes NRW für die modernen Fremdsprachen – Sek I, EF und Q-Phase.</p>
-<h2>Stufe wählen</h2>
+<h2>App wählen</h2>
 <div class="apps">__APPS__</div>
 <h2>Einrichten</h2>
 <p class="note"><b>Laptop:</b> in Edge oder Chrome öffnen und über das Symbol „App installieren“ in der Adresszeile als App ablegen (Mac mit Safari: „Ablage“ → „Zum Dock hinzufügen“, danach nur über das Dock-Symbol öffnen).</p>
