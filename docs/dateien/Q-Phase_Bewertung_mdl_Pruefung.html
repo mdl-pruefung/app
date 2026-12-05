@@ -511,6 +511,8 @@ const emptyPart = () => ({ inhalt: null, ks: null, au: null, ws: null, gr: null,
 const APP_ID = { sek1: "mdl-sek1", ef: "mdl-ef", q: "mdl-q" }[VARIANT];
 const APP_NAME = { sek1: "Sek I", ef: "EF", q: "Q-Phase" }[VARIANT];
 const GROUP_WORD = SEK2 ? "Kurs" : "Klasse";
+const FACH_HINT = `Wer mehrere Fremdsprachen unterrichtet, kann das Fach mit in den Namen schreiben, z. B. „${SEK2 ? "Q1 GK Spanisch" : "8a Spanisch"}“ – so bleiben die Prüfungen auseinanderzuhalten. Der Name steht auch im Schreiben ans Kollegium und in den Dateinamen.`;
+const GROUP_PH = SEK2 ? "z. B. Q1 GK Englisch" : "z. B. 8a";
 const BACKUP_FORMAT = 3;   // nur erhöhen, wenn ältere Versionen eine Sicherung nicht mehr korrekt lesen könnten – neue Angaben möglichst nur ergänzen
 if (PRIVAT) document.getElementById("exam-chip").insertAdjacentHTML("afterend", '<span class="pill privat" title="Persönliche Fassung mit zusätzlichen Funktionen">persönlich</span>');
 const newExamId = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -758,13 +760,13 @@ function examsDialogHTML() {
   // Folgejahr: Eingabe erscheint als neue Prüfung ganz oben (Neuestes steht oben) – die Vorjahresprüfung bleibt in der Liste sichtbar
   const nextFormHTML = e => { const st = e.id === S.examId ? S : loadExam(e.id);
       return `<li class="next-new"><div style="display:grid;gap:.4rem;flex:1"><span class="small"><b>Folgejahr zu ${esc(e.label)}:</b> gleiche Namen und Gruppen – ohne Punkte, Notizen, Zeiten und Datum.</span><div class="row end" style="gap:.5rem">
-        <div class="field"><label for="nx-k">${GROUP_WORD}</label><input type="text" id="nx-k" value="${esc(st ? nextKlasse(st.meta.klasse) : "")}" style="width:8rem"></div>
+        <div class="field"><label for="nx-k">${GROUP_WORD}</label><input type="text" id="nx-k" value="${esc(st ? nextKlasse(st.meta.klasse) : "")}" style="width:12rem"></div>
         <div class="field"><label for="nx-j">Schuljahr</label><input type="text" id="nx-j" value="${esc(nextJahr(st ? st.schuljahr : ""))}" style="width:6rem"></div>
         <button class="btn sm" data-act="exam-next-save" data-eid="${e.id}">Folgejahr anlegen</button><button class="btn quiet sm" data-act="exam-next-cancel">Abbrechen</button></div></div></li>`; }
   const rowBase = e => {
     if (renameId === e.id) { const st = e.id === S.examId ? S : loadExam(e.id);
       return `<li class="${e.id === S.examId ? "cur" : ""}"><div class="row end" style="gap:.5rem;flex:1">
-        <div class="field"><label for="rn-k">${GROUP_WORD}</label><input type="text" id="rn-k" value="${esc(st ? st.meta.klasse : "")}" style="width:8rem"></div>
+        <div class="field"><label for="rn-k">${GROUP_WORD}</label><input type="text" id="rn-k" value="${esc(st ? st.meta.klasse : "")}" style="width:12rem"></div>
         <div class="field"><label for="rn-j">Schuljahr</label><input type="text" id="rn-j" value="${esc(st ? st.schuljahr : "")}" placeholder="2026/27" style="width:6rem"></div>
         <button class="btn sm" data-act="exam-rename-save" data-eid="${e.id}">Speichern</button><button class="btn quiet sm" data-act="exam-rename-cancel">Abbrechen</button></div></li>`; }
     return `<li class="${e.id === S.examId ? "cur" : ""}"><span class="tpl-name">${esc(e.label)}</span>
@@ -780,10 +782,11 @@ function examsDialogHTML() {
   const trash = [...ix.trash].sort((a, b) => b.deleted - a.deleted);
   return `<h2 id="exams-dlg-t">Meine Prüfungen <span class="muted" style="font-weight:400;font-size:.9rem">· ${APP_NAME} · zuletzt bearbeitete oben</span></h2>
     <div class="row end" style="margin-top:.6rem">
-      <div class="field"><label for="new-klasse">Neue Prüfung – ${GROUP_WORD}</label><input type="text" id="new-klasse" placeholder="${SEK2 ? "" : "z. B. 8a"}" style="width:8rem"></div>
+      <div class="field"><label for="new-klasse">Neue Prüfung – ${GROUP_WORD}</label><input type="text" id="new-klasse" placeholder="${GROUP_PH}" style="width:12rem"></div>
       <div class="field"><label for="new-jahr">Schuljahr</label><input type="text" id="new-jahr" value="${schoolYear(Date.now())}" style="width:6rem"></div>
       <button class="btn" data-act="exam-new">Neue Prüfung anlegen</button>
     </div>
+    <p class="hint" style="margin:.4rem 0 0">${FACH_HINT}</p>
     <ul class="tpl-list exam-list" style="margin-top:.9rem">${nextEnt ? nextFormHTML(nextEnt) : ""}${list.map(row).join("")}</ul>
     ${trash.length ? `<details style="margin-top:.8rem"><summary>Papierkorb (${trash.length}) – ${TRASH_LABEL} wiederherstellbar</summary>
       <ul class="tpl-list">${trash.map(t => `<li><span class="tpl-name">${esc(t.label)}</span><span class="muted small">gelöscht am ${new Date(t.deleted).toLocaleDateString("de-DE")}</span>
@@ -1219,11 +1222,12 @@ function viewLetter() {
     <h2>5 · Schreiben ans Kollegium und Zeitplan für die Schüler</h2>
     <p class="hint">Aus Gruppen und Prüfungszeiten entstehen zwei Word-Dateien: das Schreiben an die Kolleg:innen (die Schüler:innen verlassen in ihrem Zeitfenster den Unterricht) und der Zeitplan für die Schüler:innen mit derselben Tabelle.</p>
     <div class="two">
-      ${inp("klasse", GROUP_WORD, SEK2 ? "" : "z. B. 8a")}
+      ${inp("klasse", GROUP_WORD, GROUP_PH)}
       ${inp("pruefer1", "Erstprüfer:in", "z. B. Frau Muster")}
       ${inp("pruefer2", "Zweitprüfer:in (optional)", "z. B. Herr Beispiel")}
       ${inp("raum", "Prüfungsraum (optional)", "z. B. 2.12")}
     </div>
+    <p class="hint" style="margin:0">${FACH_HINT}</p>
     <div class="field"><label for="m-text">Text des Schreibens (Anrede bis Dank; Name und Datum werden rechts neben die letzte Zeile gesetzt)</label><textarea id="m-text" data-meta="text" rows="7" spellcheck="true" autocorrect="on" autocapitalize="sentences">${esc(m.text)}</textarea></div>
     <div class="row">
       <button class="btn" data-act="letter-docx">Schreiben ans Kollegium (Word)</button>
