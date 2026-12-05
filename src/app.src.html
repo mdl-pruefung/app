@@ -482,7 +482,7 @@ const emptyPart = () => ({ inhalt: null, ks: null, au: null, ws: null, gr: null,
 const APP_ID = { sek1: "mdl-sek1", ef: "mdl-ef", q: "mdl-q" }[VARIANT];
 const APP_NAME = { sek1: "Sek I", ef: "EF", q: "Q-Phase" }[VARIANT];
 const GROUP_WORD = SEK2 ? "Kurs" : "Klasse";
-const FACH_HINT = `Wer mehrere Fremdsprachen unterrichtet, kann das Fach mit in den Namen schreiben, z. B. „${SEK2 ? "Q1 GK Spanisch" : "8a Spanisch"}“ – so bleiben die Prüfungen auseinanderzuhalten. Der Name steht auch im Schreiben ans Kollegium und in den Dateinamen.`;
+const FACH_HINT = `Wer mehrere Fremdsprachen unterrichtet, kann das Fach mit in den Namen schreiben, z. B. „${SEK2 ? "Q1 GK Spanisch" : "8a Spanisch"}“. Der Name steht auch im Schreiben ans Kollegium und in den Dateinamen.`;
 const GROUP_PH = SEK2 ? "z. B. Q1 GK Englisch" : "z. B. 8a";
 const BACKUP_FORMAT = 3;   // nur erhöhen, wenn ältere Versionen eine Sicherung nicht mehr korrekt lesen könnten – neue Angaben möglichst nur ergänzen
 if (PRIVAT) document.getElementById("exam-chip").insertAdjacentHTML("afterend", '<span class="pill privat" title="Persönliche Fassung mit zusätzlichen Funktionen">persönlich</span>');
@@ -2357,7 +2357,7 @@ const ANLEITUNG_URL = PWA ? new URL((location.pathname.includes("/kollegium/") ?
 // v: Ansichten, in denen die Frage oben steht ("all" = Allgemein); show: Stellen für „Zeigen“ (Ansicht, CSS-Selektor oder @Text, Alternativen mit ||)
 const HELP = [
   { id: "namen", v: ["plan"], q: "Wie kommen die Namen in die App?", k: "namensliste schülerliste klassenliste kursliste einfügen kopieren import csv excel schild",
-    a: `<p>Unter ${K("2 · Namensliste")} einfügen – eine Person pro Zeile oder Nach- und Vorname als zwei Spalten aus Excel, am besten als Export aus SchILD. Mit ${K("Übernehmen")} stehen die Namen in der Liste.</p>`,
+    a: `<p>Unter ${K("2 · Namensliste")} einfügen – eine Person pro Zeile oder Nach- und Vorname als zwei Spalten aus Excel, z. B. aus einem SchILD-Export. Mit ${K("Übernehmen")} stehen die Namen in der Liste.</p>`,
     show: [{ v: "plan", sel: "#imp-paste||[data-act=imp-open]" }] },
   { id: "liste", v: ["plan"], q: "Die Namensliste stimmt nicht mehr – was tun?", k: "neu dazu hinzufügen zugang abgang entfernen löschen ergänzen abgleichen ersetzen person tippfehler falsch geschrieben korrigieren",
     a: `<p>Einzelne Namen unter ${K("Liste bearbeiten")} korrigieren, hinzufügen oder entfernen. Bei vielen Änderungen ${K("Namensliste ergänzen oder korrigieren …")} wählen, die aktuelle ${LISTE} einfügen und ${K("Liste abgleichen (ersetzen)")} – Gruppen und Punkte bleiben erhalten.</p>`,
@@ -2396,14 +2396,14 @@ const HELP = [
     a: `<p>Die Anzeige unter ${K("Begründung / Stichworte")} zeigt die belegten Zeilen. Wird sie rot, setzt das PDF den Text kleiner.</p>`,
     show: [{ v: "run", sel: ".protocol" }] },
   { id: "unvollstaendig", v: ["run", "rev", "res"], q: "Was bedeutet „unvollständig“?", k: "unvollständig offen gesamtpunktzahl leer keine note fehlen kriterien",
-    a: `<p>Es fehlen noch Kreuze. Gesamtpunktzahl und ${isQ() ? "Notenpunkte" : "Note"} erscheinen erst, wenn alle Kriterien bewertet sind – so führt ein vergessenes Kreuz nie zu einer falschen Note.</p>` },
+    a: `<p>Es fehlen noch Kreuze. Gesamtpunktzahl und ${isQ() ? "Notenpunkte" : "Note"} erscheinen erst, wenn alle Kriterien bewertet sind.</p>` },
   { id: "note", v: ["rev", "res"], c: () => isQ(), q: "Warum höchstens 3 Notenpunkte?", k: "note noten notenpunkte berechnung ungenügend höchstens drei anlage 19",
     a: `<p>Nach Anlage 19: Ist die inhaltliche Leistung oder die Darstellungsleistung ungenügend, gibt es höchstens 3 Notenpunkte.</p>` },
   { id: "tendenz", v: ["rev", "res"], c: () => !isQ(), q: "Wird die Tendenz (+/−) auf den Bogen gedruckt?", k: "tendenz plus minus umrechnung grenze punkte bogen gedruckt pdf",
     a: `<p>In Sek I und EF nicht – hier dient sie nur dem eigenen Überblick, auf dem Bogen steht nur die Note. (In der Q-Phase stehen die Notenpunkte auf dem Bogen.) Die Grenzen lassen sich unter ${K("Weitere Optionen")} → ${K("Umrechnung Punkte → Tendenz")} ändern.</p>`,
     show: [{ v: "res", sel: "@Weitere Optionen" }] },
   { id: "excel", v: ["res"], q: "Wie kommen die Noten in die eigene Notenliste?", k: "excel notenliste liste export tabelle noten übertragen xlsx kopieren einfügen reihenfolge",
-    a: `<p>${K("Notenliste für Excel")} erzeugt eine alphabetische Liste zum Kopieren. Vor dem Einfügen prüfen, ob die Namen in der eigenen Liste in derselben Reihenfolge stehen.</p>`,
+    a: `<p>${K("Notenliste für Excel")} erzeugt eine alphabetische Liste zum Kopieren. Die Reihenfolge kann von anderen Listen abweichen, z. B. bei Umlauten oder Namenszusätzen.</p>`,
     show: [{ v: "res", sel: "[data-act=export-xlsx]" }] },
   { id: "pdf", v: ["res", "rev"], q: "Wie kommen die ausgefüllten Bögen als PDF heraus?", k: "pdf drucken ausdruck bögen bogen kopierer acrobat einzeln ausfüllbar zip verschicken",
     a: `<p>${K("Bögen als PDF …")} oben rechts: wahlweise ${K("Zum Drucken")} oder ${K("Zum Weiterbearbeiten")} in Acrobat Reader, für alle oder ausgewählte Schüler:innen.</p>`,
@@ -2414,11 +2414,9 @@ const HELP = [
 
   // Allgemein
   { id: "backup", v: ["all"], q: "Wo sind die Daten – und wie werden sie gesichert?", k: "speichern gespeichert daten backup sicherung sichern datensicherung usb stick onedrive anderes anderer gerät rechner laptop übertragen umziehen wiederherstellen",
-    a: `<p>Nur in diesem Browser auf diesem Gerät; die App sendet nichts. Deshalb nach jeder Nachbesprechung, spätestens am Ende des Prüfungstags ${K("Daten-Backup anlegen")} und die Datei zusätzlich auf einem USB-Stick oder in OneDrive ablegen.</p>
+    a: `<p>Nur in diesem Browser auf diesem Gerät; die App sendet nichts. Gesichert wird mit ${K("Daten-Backup anlegen")} – die Datei am besten zusätzlich auf einem USB-Stick oder in OneDrive ablegen.</p>
       <p>Zurückholen oder auf ein anderes Gerät übertragen: in der Planung ${K("Sicherung wiederherstellen")}. Dabei wird nichts gelöscht.</p>`,
     show: [{ v: "", sel: "#quick-backup" }] },
-  { id: "pruefungstag", v: ["all"], q: "Was sollte am Prüfungstag bereitliegen?", k: "prüfungstag vorbereitung ladekabel akku strom ausfall notfall papier stift absturz",
-    a: `<p>Ladekabel und für den Notfall einige leere Bögen.</p>` },
   { id: "weitere", v: ["all"], q: `Wie wird eine Prüfung für ${SEK2 ? "einen weiteren Kurs" : "eine weitere Klasse"} angelegt?`, k: "neue prüfung weitere klasse kurs wechseln meine prüfungen anlegen öffnen",
     a: `<p>Oben links auf den Namen der Prüfung tippen, dann ${K("Neue Prüfung anlegen")}. Die bisherige bleibt erhalten.</p>`,
     show: [{ v: "", sel: "#exam-chip" }] },
