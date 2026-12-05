@@ -136,7 +136,7 @@ inc = sm["incomplete"]
 check(f"Nachbesprechung: unvollständige Person links als „unvollständig“ ({inc['nav']}), keine Gesamtpunktzahl ({inc['total']})", inc["nav"] == "unvollständig" and inc["total"] == "__")
 incpdf = pikepdf.open(inc["pdf"]); F = {str(x.get("/T", "")): x for x in incpdf.Root.AcroForm.Fields}
 val = lambda n: str(F[n].get("/V", "")) if n in F else ""
-check("PDF eines unvollständigen Bogens: keine Gesamtpunkte, kein Teil-2-Ergebnis, keine Note", val("Gesamtpunkte") == "" and val("Gesamt_Teil_2") == "" and val("Gesamtnote") == "", (val("Gesamtpunkte"), val("Gesamt_Teil_2"), val("Gesamtnote")))
+check("PDF eines unvollständigen Bogens: Teilsummen da, keine Gesamtpunkte, keine Note", val("Gesamtpunkte") == "" and val("Gesamt_Teil_1") != "" and val("Gesamt_Teil_2") != "" and val("Gesamtnote") == "", (val("Gesamtpunkte"), val("Gesamt_Teil_1"), val("Gesamt_Teil_2"), val("Gesamtnote")))
 od = pikepdf.open(sm["oneDruck"])
 check("Einzelbogen zum Drucken: 2 Seiten, keine Formularfelder", len(od.pages) == 2 and "/AcroForm" not in od.Root)
 onepdf = pikepdf.open(sm["one"]); check("Einzelbogen zum Bearbeiten: Formularfelder vorhanden", "/AcroForm" in onepdf.Root)

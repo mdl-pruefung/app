@@ -827,9 +827,7 @@ function partSums(p) {
            total: (inh === null && !dl.length) ? null : (inh || 0) + dl.reduce((a, b) => a + b, 0),
            complete: inh !== null && dl.length === 4, count: (inh !== null ? 1 : 0) + dl.length };
 }
-// Angezeigte Summen: erst, wenn alles dazu bewertet ist – eine Zwischensumme sähe sonst wie ein Ergebnis aus (App und PDF)
-const shownDarst = s => s.count - (s.inhalt !== null ? 1 : 0) === 4 ? s.darst : null;
-const shownTotal = s => s.complete ? s.total : null;
+
 function result(st) {
   const a = partSums(st.t1), b = partSums(st.t2);
   const complete = a.complete && b.complete;
@@ -1336,10 +1334,10 @@ function darstTable(st, part) {
 }
 function sumLine(st, part) {
   const s = partSums(st["t" + part]); const f = v => v === null ? "__" : v;
-  return `<div class="sumline"><span>Punktzahl Prüfungsteil ${part}:</span><span>Inhalt <b>${f(s.inhalt)}</b> / 10</span><span>+ Darstellungsleistung <b>${f(shownDarst(s))}</b> / 15</span><span>= <b>${f(shownTotal(s))}</b> / 25</span>
+  return `<div class="sumline"><span>Punktzahl Prüfungsteil ${part}:</span><span>Inhalt <b>${f(s.inhalt)}</b> / 10</span><span>+ Darstellungsleistung <b>${f(s.darst)}</b> / 15</span><span>= <b>${f(s.total)}</b> / 25</span>
     ${s.complete ? `<span class="pill done">vollständig</span>` : `<span class="pill open">${5 - s.count} offen</span>`}</div>`;
 }
-function totalLine(st) { const r = result(st); return r.complete ? `<div class="sumline"><span>Gesamt</span><b>${r.points}</b><span>/ 50 · ${isQ() ? "Notenpunkte" : "Note"}</span><span class="grade">${isQ() ? `${r.np} (${esc(r.tend)})` : `${r.grade} (${esc(r.tend)})`}</span>${r.capped ? `<button type="button" class="pill open info" data-info="Anlage 19: ungenügend in Inhalt oder Darstellung – höchstens 3 Notenpunkte" title="Anlage 19: ungenügend in Inhalt oder Darstellung – höchstens 3 Notenpunkte">gekappt</button>` : ""}</div>` : ""; }
+function totalLine(st) { const r = result(st); if (!r.complete) return hasScores(st) ? `<div class="sumline"><span>Gesamt</span><b>__</b><span>/ 50</span><span class="pill open">unvollständig</span></div>` : ""; return r.complete ? `<div class="sumline"><span>Gesamt</span><b>${r.points}</b><span>/ 50 · ${isQ() ? "Notenpunkte" : "Note"}</span><span class="grade">${isQ() ? `${r.np} (${esc(r.tend)})` : `${r.grade} (${esc(r.tend)})`}</span>${r.capped ? `<button type="button" class="pill open info" data-info="Anlage 19: ungenügend in Inhalt oder Darstellung – höchstens 3 Notenpunkte" title="Anlage 19: ungenügend in Inhalt oder Darstellung – höchstens 3 Notenpunkte">gekappt</button>` : ""}</div>` : ""; }
 function viewT1(st, ms) {
   if (!st) return "";
   const f = fitText(st.t1.notes, 1);
@@ -1447,9 +1445,9 @@ function viewRes() {
   const f = v => v === null ? "–" : v;
   const rows = list.map(st => {
     const r = result(st), g = groupOf(st.id);
-    const state = r.complete ? `<span class="pill done">vollständig</span>` : st.absent && !hasScores(st) ? `<span class="pill absent">fehlt</span>` : (g && g.nach && !hasScores(st)) ? `<span class="pill absent">Nachprüfung</span>` : `<span class="pill open">${10 - r.a.count - r.b.count} offen</span>`;
+    const state = r.complete ? `<span class="pill done">vollständig</span>` : st.absent && !hasScores(st) ? `<span class="pill absent">fehlt</span>` : (g && g.nach && !hasScores(st)) ? `<span class="pill absent">Nachprüfung</span>` : `<span class="pill open">unvollständig · ${10 - r.a.count - r.b.count} offen</span>`;
     return `<tr><td><button class="btn quiet sm" data-review="${st.id}">${esc(st.last)}</button></td><td>${esc(st.first)}</td><td>${g ? esc(groupLabel(g)) : "–"}</td>
-      <td class="num">${f(shownTotal(r.a))}</td><td class="num">${f(shownTotal(r.b))}</td><td class="num">${r.complete ? r.points : "–"}</td>
+      <td class="num">${f(r.a.total)}</td><td class="num">${f(r.b.total)}</td><td class="num">${r.complete ? r.points : "–"}</td>
       <td class="num grade">${!r.complete ? "–" : isQ() ? r.np : r.grade}</td><td class="num">${r.complete ? esc(r.tend) : "–"}</td><td>${state}</td>
       <td><button class="btn quiet sm" data-act="pdf-one" data-sid="${st.id}" aria-label="Bogen von ${esc(fullName(st))} als PDF">PDF …</button></td></tr>`;
   }).join("");
@@ -2102,8 +2100,8 @@ async function fillStudentDoc(st) {
     for (const g of GROUPS) setCheckGroup(form, `${g}_Teil${part}`, p[KEY_OF[g]]);
     const s = partSums(p);
     setText(form, `Summe_Inhalt_Teil${part}`, s.inhalt === null ? "" : String(s.inhalt), font);
-    setText(form, `Summe_Darstellungsleistung_Teil${part}`, shownDarst(s) === null ? "" : String(shownDarst(s)), font);
-    setText(form, `Gesamt_Teil_${part}`, shownTotal(s) === null ? "" : String(shownTotal(s)), font);
+    setText(form, `Summe_Darstellungsleistung_Teil${part}`, s.darst === null ? "" : String(s.darst), font);
+    setText(form, `Gesamt_Teil_${part}`, s.total === null ? "" : String(s.total), font);
     setText(form, `Protokoll_Teil${part}`, p.notes, font, notesSize(p.notes, part, font));
   }
   const r = result(st);
@@ -2377,7 +2375,7 @@ async function gradesFromPDFs(files) {
       const fake = { t1: emptyPart(), t2: emptyPart() };
       for (const part of [1, 2]) for (const g of GROUPS) fake["t" + part][KEY_OF[g]] = read(`${g}_Teil${part}`);
       let name = ""; try { name = form.getTextField("Name").getText() || ""; } catch (e) {}
-      if (!name) name = file.name.replace(/\.pdf$/i, "").replace(/^(\d+|N\d+)-\d+\s+/, "");
+      if (!name) name = file.name.replace(/\.pdf$/i, "").replace(/^(\d+|N\d+)-\d+\s+/, "").replace(/^Bogen_(Druck|bearbeitbar)_/, "");
       const i = name.indexOf(",");
       entries.push({ last: i >= 0 ? name.slice(0, i).trim() : name.trim(), first: i >= 0 ? name.slice(i + 1).trim() : "", klasse: "", note: "unvollständig bewertet", r: result(fake) });
     } catch (e) { bad.push(file.name); }

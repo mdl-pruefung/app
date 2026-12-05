@@ -5,6 +5,8 @@
   - Funktion nur für Christoph (z. B. Notenexport in seinen OneDrive-Ordner `Schule/Eingang` für das Notenlisten-Add-in): zwischen `<!--PRIVAT-->…<!--/PRIVAT-->` bzw. `/*PRIVAT*/…/*/PRIVAT*/`; im Code steht zusätzlich die Konstante `PRIVAT`.
 - **Adressen nicht ändern:** persönliche Web-App unter `docs/sek1|ef|q/` (dort liegen Christophs Daten auf dem iPad), Kollegium unter `docs/kollegium/…`, Startseite `docs/index.html` ist die des Kollegiums.
 - **Speicher (localStorage) nicht ändern:** persönliche Web-App `…beta.`-Schlüssel (frühere Beta), alle anderen Ausgaben die Schlüssel der Teams-Datei 1.x. Service-Worker-Caches je Fassung getrennt (`mdl-<stufe>-…` bzw. `mdl-k-<stufe>-…`).
+- **Abwärtskompatibel bleiben:** Mit älteren HTML-Dateien wurden schon echte Prüfungen gemacht (u. a. Q-Phase). Sicherungen, Prüfungspläne und Zeitraster (JSON) werden am Inhalt erkannt, nicht am Dateinamen – Format nur erweitern, nie umbauen; nach Änderungen alt ↔ neu gegenseitig einlesen testen.
+- **Firefox** trennt den Speicher je HTML-Datei (Pfad); neue Version also unter demselben Namen an dieselbe Stelle (siehe README).
 - Nie „Beta“ nennen. Die App sendet nie Daten (an niemanden); Export nur als Datei.
 - Vor dem Veröffentlichen: `node src/tests/generalprobe.js <html> <sek1|ef|q> <ordner>` und `python3 src/tests/generalprobe_pruefen.py <ordner> <stufe>` für alle drei Stufen; bei Web-App-Änderungen `node src/tests/pw_pwa.js docs 8790`.
 - HTML-Dateien für Christoph nach jedem Update mitliefern (beide Fassungen, aus `docs/dateien/` und `docs/persoenlich/dateien/`).

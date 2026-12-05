@@ -114,6 +114,7 @@ ol, ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .92rem
 <li>Alle Namen und Bewertungen bleiben auf dem jeweiligen Gerät, im jeweiligen Browser. Hier liegt nur das Programm.</li>
 <li>Web-App und Datei haben getrennte Speicher. Zum Umziehen in der alten Fassung „Daten-Backup anlegen“ und in der neuen „Sicherung wiederherstellen“.</li>
 <li>Nicht im privaten Fenster verwenden – dort sind alle Eingaben nach dem Schließen weg.</li>
+<li><b>Firefox</b> speichert für jede HTML-Datei getrennt (je Ordner und Dateiname). Eine neue Version deshalb unter demselben Namen an dieselbe Stelle speichern und die alte damit ersetzen – sonst erscheinen die bisherigen Prüfungen scheinbar leer. Im Zweifel vorher „Daten-Backup anlegen“.</li>
 </ul>
 </main></body></html>
 """
