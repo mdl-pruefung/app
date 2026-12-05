@@ -1,5 +1,5 @@
 // Service Worker: App sofort aus dem Speicher des Geräts starten (offline), im Hintergrund nach einer neuen Version sehen
-const BASE = "mdl-k-ef-", CACHE = BASE + "193a8e340a";   // je Fassung und Stufe eigene Zwischenspeicher – alle liegen unter derselben Adresse
+const BASE = "mdl-k-ef-", CACHE = BASE + "94357effc9";   // je Fassung und Stufe eigene Zwischenspeicher – alle liegen unter derselben Adresse
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(BASE) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
