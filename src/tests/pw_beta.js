@@ -146,7 +146,7 @@ async function scoreAll(page, touch) {
     check("Ergebnisse: keine Hinweise", resTitles.length === 0, resTitles.join(" | "));
     const xl = await download(page, () => page.click('[data-act="export-xlsx"]'));
     check("Excel-Liste erzeugt", fs.statSync(xl).size > 3000, path.basename(xl));
-    const zip = await download(page, () => page.click('[data-act="export-zip"]'));
+    const zip = await download(page, () => (async () => { await page.click('#app [data-act="pdf-export-ask"]'); await page.check('#pdf-dlg input[name="pdf-who"][value="scored"]'); await page.check('#pdf-dlg input[name="pdf-use"][value="edit"]'); await page.click('#pdf-dlg [data-act="pdf-go"]'); })());
     check("PDF-ZIP erzeugt", fs.statSync(zip).size > 50000, path.basename(zip));
 
     // Daten-Backup: erst im „Speichern unter“-Fenster abbrechen, dann speichern

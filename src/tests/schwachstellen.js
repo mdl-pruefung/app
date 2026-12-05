@@ -76,7 +76,7 @@ async function scoreGroup(page, notes1) {
     const long = "Sehr ausführliche Mitschrift: " + "Die Schülerin argumentiert differenziert und nutzt Beispiele aus dem Unterricht. ".repeat(30);
     await scoreGroup(page, long);
     await page.click('.tab[data-view="res"]');
-    const [d] = await Promise.all([page.waitForEvent("download", { timeout: 120000 }), page.click('[data-act="export-print"]')]);
+    const [d] = await Promise.all([page.waitForEvent("download", { timeout: 120000 }), (async () => { await page.click('#app [data-act="pdf-export-ask"]'); await page.check('#pdf-dlg input[name="pdf-who"][value="scored"]'); await page.check('#pdf-dlg input[name="pdf-use"][value="druck"]'); await page.check('#pdf-dlg input[name="pdf-form"][value="eine"]'); await page.click('#pdf-dlg [data-act="pdf-go"]'); })()]);
     const p = path.join(OUT, "sonderfaelle_druck.pdf"); await d.saveAs(p);
     const t = require("child_process").execFileSync("pdftotext", [p, "-"]).toString();
     const g = await page.evaluate(() => S.groups[0].members.map(m => { const s = S.students.find(x => x.id === m); return `${s.last}, ${s.first}`; }));
@@ -89,8 +89,8 @@ async function scoreGroup(page, notes1) {
     require("child_process").execFileSync("pdftoppm", ["-r", "60", "-f", "1", "-l", "1", "-png", p, path.join(OUT, "lange_notiz")]);
     // H) Doppelklick auf Export
     let n = 0; page.on("download", () => n++);
-    await page.dblclick('[data-act="export-zip"]'); await page.waitForTimeout(6000);
-    note("H Doppelklick auf „Einzelne PDF-Bögen (ZIP)“ → Anzahl Downloads", n);
+    await page.click('#app [data-act="pdf-export-ask"]'); await page.check('#pdf-dlg input[name="pdf-use"][value="edit"]'); await page.dblclick('#pdf-dlg [data-act="pdf-go"]'); await page.waitForTimeout(6000);
+    note("H Doppelklick auf „PDF erstellen“ (bearbeitbar, ZIP) → Anzahl Downloads", n);
     await ctx.close();
   }
   // I/L) Kleine Bildschirme bzw. Windows-Skalierung 150 %
@@ -111,8 +111,8 @@ async function scoreGroup(page, notes1) {
     for (let i = 0; i < 9; i++) { await scoreGroup(page, "kurz"); await page.click('.tab[data-view="plan"]'); }
     await page.click('.tab[data-view="res"]');
     const cdp = await ctx.newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
-    let t0 = Date.now(); await Promise.all([page.waitForEvent("download", { timeout: 600000 }), page.click('[data-act="export-print"]')]); const tPrint = (Date.now() - t0) / 1000;
-    t0 = Date.now(); await Promise.all([page.waitForEvent("download", { timeout: 600000 }), page.click('[data-act="export-zip"]')]); const tZip = (Date.now() - t0) / 1000;
+    let t0 = Date.now(); await Promise.all([page.waitForEvent("download", { timeout: 600000 }), (async () => { await page.click('#app [data-act="pdf-export-ask"]'); await page.check('#pdf-dlg input[name="pdf-who"][value="scored"]'); await page.check('#pdf-dlg input[name="pdf-use"][value="druck"]'); await page.check('#pdf-dlg input[name="pdf-form"][value="eine"]'); await page.click('#pdf-dlg [data-act="pdf-go"]'); })()]); const tPrint = (Date.now() - t0) / 1000;
+    t0 = Date.now(); await Promise.all([page.waitForEvent("download", { timeout: 600000 }), (async () => { await page.click('#app [data-act="pdf-export-ask"]'); await page.check('#pdf-dlg input[name="pdf-who"][value="scored"]'); await page.check('#pdf-dlg input[name="pdf-use"][value="edit"]'); await page.click('#pdf-dlg [data-act="pdf-go"]'); })()]); const tZip = (Date.now() - t0) / 1000;
     note("J Dauer bei 6-fach gedrosselter CPU (27 Bögen): Druck-PDF / ZIP", `${tPrint.toFixed(0)} s / ${tZip.toFixed(0)} s`);
     await ctx.close();
   }

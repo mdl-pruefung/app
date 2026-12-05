@@ -89,7 +89,7 @@ nachF = [f for f in files if f.startswith("N1-")]
 check(f"Nachprüfung: Bogen „{nachF[0] if nachF else '?'}“ mit eigenem Datum {fmt(date_of(nachS))}", bool(nachF))
 
 # ---------- Druck-PDF ----------
-druck = os.path.join(OUT, [f for f in os.listdir(OUT) if f.startswith("Boegen_ausgefuellt")][0])
+druck = os.path.join(OUT, [f for f in os.listdir(OUT) if f.startswith("Boegen_Druck_") and f.endswith(".pdf")][0])
 dp = pikepdf.open(druck)
 check(f"Druck-PDF: {2 * len(scored)} Seiten, keine Formularfelder", len(dp.pages) == 2 * len(scored) and "/AcroForm" not in dp.Root and all(len(pg.get("/Annots", [])) == 0 for pg in dp.pages), len(dp.pages))
 txt = lambda f, p: subprocess.run(["pdftotext", "-layout", "-f", str(p), "-l", str(p), f, "-"], capture_output=True, text=True).stdout
@@ -130,6 +130,21 @@ for f in [f for f in os.listdir(OUT) if f.endswith(".docx")]:
 
 # ---------- Wiederherstellen ----------
 sm = json.load(open(os.path.join(OUT, "summary.json")))
+
+# ---------- Unvollständig, Einzelbogen, Auswahl ----------
+inc = sm["incomplete"]
+check(f"Nachbesprechung: unvollständige Person links als „unvollständig“ ({inc['nav']}), keine Gesamtpunktzahl ({inc['total']})", inc["nav"] == "unvollständig" and inc["total"] == "__")
+incpdf = pikepdf.open(inc["pdf"]); F = {str(x.get("/T", "")): x for x in incpdf.Root.AcroForm.Fields}
+val = lambda n: str(F[n].get("/V", "")) if n in F else ""
+check("PDF eines unvollständigen Bogens: keine Gesamtpunkte, kein Teil-2-Ergebnis, keine Note", val("Gesamtpunkte") == "" and val("Gesamt_Teil_2") == "" and val("Gesamtnote") == "", (val("Gesamtpunkte"), val("Gesamt_Teil_2"), val("Gesamtnote")))
+od = pikepdf.open(sm["oneDruck"])
+check("Einzelbogen zum Drucken: 2 Seiten, keine Formularfelder", len(od.pages) == 2 and "/AcroForm" not in od.Root)
+onepdf = pikepdf.open(sm["one"]); check("Einzelbogen zum Bearbeiten: Formularfelder vorhanden", "/AcroForm" in onepdf.Root)
+z = zipfile.ZipFile(sm["pickZip"]); names = z.namelist()
+okp = len(names) == 3 and all(any(n.split(", ")[0] in f for f in names) for n in sm["pickNames"])
+pdfs = [pikepdf.open(__import__("io").BytesIO(z.read(f))) for f in names]; flat = all("/AcroForm" not in x.Root and len(x.pages) == 2 for x in pdfs)
+check(f"Auswahl zum Drucken (je Person eine Datei): genau die 3 gewählten, ohne Formularfelder", okp and flat, names)
+check(f"Dateinamen: Klasse und Datum im Namen ({os.path.basename(druck)})", "_" in os.path.basename(druck) and fmt(ex["datum"]) in os.path.basename(druck) and ex["meta"]["klasse"].replace(" ", "-") in os.path.basename(druck))
 check("Backup in frischem Browser: Ergebnistabelle identisch", sm["restoredSame"])
 check("Keine JS-Fehler im ganzen Durchlauf", not sm["errors"], sm["errors"][:3])
 print(f"\n{ok} OK, {fail} FAIL")

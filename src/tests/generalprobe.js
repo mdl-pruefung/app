@@ -172,6 +172,10 @@ const NOTE_T2 = [
   const sid = async n => page.evaluate(nm => S.students.find(s => `${s.last}, ${s.first}` === nm).id, n);
   const fId = await sid(forgetName);
   await page.click(`[data-review="${fId}"]`).catch(async () => { await tab("res"); await page.click(`[data-review="${fId}"]`); });
+  // unvollständig: links „unvollständig“ statt Punkten, keine Gesamtpunktzahl – auch nicht im PDF
+  const incomplete = { nav: (await page.textContent(`.revnav [data-review="${fId}"] .res`)).trim(), total: (await page.textContent(".final .big")).trim() };
+  await page.click(`[data-act="pdf-one"][data-sid="${fId}"]`); await page.check('#pdf-dlg input[name="pdf-use"][value="edit"]');
+  incomplete.pdf = await dl(() => page.click('#pdf-dlg [data-act="pdf-go"]'), "unvollstaendig.pdf");
   await clickSet(2, fId, "gr", 2);
   for (const n of [NAMES[5], NAMES[9]]) {
     const id = await sid(n); await page.click(`[data-review="${id}"]`).catch(async () => { await tab("res"); await page.click(`[data-review="${id}"]`); });
@@ -187,11 +191,29 @@ const NOTE_T2 = [
   await tab("res");
   await page.screenshot({ path: path.join(SHOTS, "5_ergebnisse.png"), fullPage: true });
   const xlsx = await dl(() => page.click('[data-act="export-xlsx"]'));
-  const zip = await dl(() => page.click('[data-act="export-zip"]'));
-  const druck = await dl(() => page.click('[data-act="export-print"]'));
+  // Ein Dialog für alle PDFs: Welche Bögen? Wofür? (Drucken als eine Datei / je Person, Weiterbearbeiten je Person)
+  const pdfVia = async (opener, who, use, form, name) => {
+    await opener();
+    if (who) await page.check(`#pdf-dlg input[name="pdf-who"][value="${who}"]`);
+    await page.check(`#pdf-dlg input[name="pdf-use"][value="${use}"]`);
+    if (form) await page.check(`#pdf-dlg input[name="pdf-form"][value="${form}"]`);
+    return dl(() => page.click('#pdf-dlg [data-act="pdf-go"]'), name);
+  };
+  const resBtn = () => page.click('#app [data-act="pdf-export-ask"]');
+  const zip = await pdfVia(resBtn, "scored", "edit");
+  const druck = await pdfVia(resBtn, "scored", "druck", "eine");
+  await page.screenshot({ path: path.join(SHOTS, "6_pdf_dialog.png") }).catch(() => {});
   const oneId = await sid(NAMES[2]);
-  const one = await dl(() => page.click(`[data-act="pdf-one"][data-sid="${oneId}"]`), "einzelbogen.pdf");
-  await page.click("#pdf-export"); const zipAll = await dl(() => page.click('[data-act="pdf-export-all"]'), "Bewertungsboegen_alle.zip");
+  const one = await pdfVia(() => page.click(`[data-act="pdf-one"][data-sid="${oneId}"]`), null, "edit", null, "einzelbogen.pdf");
+  const oneDruck = await pdfVia(() => page.click(`[data-act="pdf-one"][data-sid="${oneId}"]`), null, "druck", null, "einzelbogen_druck.pdf");
+  const zipAll = await pdfVia(() => page.click("#pdf-export"), "all", "edit", null, "Boegen_bearbeitbar_alle.zip");
+  // frei gewählte Schüler:innen einzeln zum Drucken
+  await page.click('[data-act="pdf-pick"]');
+  const pickIds = await page.$$eval("#pdf-dlg [data-pdf-id]", els => els.slice(0, 3).map(e => e.dataset.pdfId));
+  for (const id of pickIds) await page.check(`#pdf-dlg [data-pdf-id="${id}"]`);
+  await page.screenshot({ path: path.join(SHOTS, "7_pdf_auswahl.png") }).catch(() => {});
+  const pickZip = await pdfVia(async () => {}, null, "druck", "einzeln", "auswahl_druck.zip");
+  const pickNames = await page.evaluate(ids => ids.map(i => { const s = S.students.find(x => x.id === i); return `${s.last}, ${s.first}`; }), pickIds);
   const backup = await dl(() => page.click("#quick-backup"), "backup.json");
   const resTable = await page.$$eval("#app table tbody tr", trs => trs.map(tr => [...tr.querySelectorAll("td")].slice(0, 8).map(td => td.textContent.trim()).join("|")));
   fs.writeFileSync(path.join(OUT, "ergebnisse_tabelle.json"), JSON.stringify(resTable, null, 1));
@@ -201,7 +223,9 @@ const NOTE_T2 = [
   const z = await JSZip.loadAsync(fs.readFileSync(zip)); const pdfDir = path.join(OUT, "einzelboegen"); fs.mkdirSync(pdfDir, { recursive: true });
   for (const f of Object.keys(z.files)) fs.writeFileSync(path.join(pdfDir, f), await z.files[f].async("nodebuffer"));
   await page.click("#app details > summary >> text=Weitere Optionen").catch(() => {});
-  const xlsxPdf = await dl(() => page.setInputFiles("#pdf-files", fs.readdirSync(pdfDir).map(f => path.join(pdfDir, f))));
+  const upDir = path.join(OUT, "hochladen"); fs.mkdirSync(upDir, { recursive: true });
+  const upFiles = fs.readdirSync(pdfDir).map((f, i) => { const t = path.join(upDir, `bogen${i}.pdf`); fs.copyFileSync(path.join(pdfDir, f), t); return t; });
+  const xlsxPdf = await dl(() => page.setInputFiles("#pdf-files", upFiles));
 
   // ---------- Wiederherstellen in einem frischen Browser ----------
   say("Frischer Browser: Backup wiederherstellen, Ergebnisse vergleichen");
@@ -211,7 +235,7 @@ const NOTE_T2 = [
   await p2.setInputFiles("#restore-file", backup); await p2.waitForTimeout(800);
   await p2.click('.tab[data-view="res"]');
   const resTable2 = await p2.$$eval("#app table tbody tr", trs => trs.map(tr => [...tr.querySelectorAll("td")].slice(0, 8).map(td => td.textContent.trim()).join("|")));
-  fs.writeFileSync(path.join(OUT, "summary.json"), JSON.stringify({ xlsx, zip, zipAll, druck, one, backup, xlsxPdf, absentName, forgetName, restoredSame: JSON.stringify(resTable) === JSON.stringify(resTable2), errors }, null, 1));
+  fs.writeFileSync(path.join(OUT, "summary.json"), JSON.stringify({ xlsx, zip, zipAll, druck, one, oneDruck, pickZip, pickNames, incomplete, backup, xlsxPdf, absentName, forgetName, restoredSame: JSON.stringify(resTable) === JSON.stringify(resTable2), errors }, null, 1));
   log(`Wiederhergestellt identisch: ${JSON.stringify(resTable) === JSON.stringify(resTable2)}`);
   log(`JS-Fehler: ${errors.length ? errors.join(" | ") : "keine"}`);
   await browser.close();

@@ -6,7 +6,7 @@ const [file,backup,outA,outB]=process.argv.slice(2);
 await p.goto("file://"+path.resolve(file));await p.waitForSelector("#app .card");
 await p.setInputFiles("#restore-file",backup);await p.waitForTimeout(800);
 await p.click('.tab[data-view="res"]');
-let [d]=await Promise.all([p.waitForEvent("download",{timeout:90000}),p.click('[data-act="export-print"]')]);await d.saveAs(outA);
+let [d]=await Promise.all([p.waitForEvent("download",{timeout:90000}),(async () => { await p.click('#app [data-act="pdf-export-ask"]'); await p.check('#pdf-dlg input[name="pdf-who"][value="scored"]'); await p.check('#pdf-dlg input[name="pdf-use"][value="druck"]'); await p.check('#pdf-dlg input[name="pdf-form"][value="eine"]'); await p.click('#pdf-dlg [data-act="pdf-go"]'); })()]);await d.saveAs(outA);
 await p.waitForTimeout(500);
 const blank=await p.$('[data-act="print-blank"]'); if(!blank){await p.click('.tab[data-view="plan"]');}
 [d]=await Promise.all([p.waitForEvent("download",{timeout:90000}),p.click('[data-act="print-blank"]')]);await d.saveAs(outB);

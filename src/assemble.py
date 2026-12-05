@@ -1,19 +1,29 @@
 #!/usr/bin/env python3
-"""Baut aus app.src.html die drei Varianten (Sek I, EF, Q-Phase), je online (CDN) und offline (Bibliotheken eingebettet).
-Aufruf: python3 assemble.py [ausgabeordner] [--beta]
+"""Baut aus app.src.html alle Ausgaben – je drei Stufen (Sek I, EF, Q-Phase) in zwei Fassungen:
+
+  kollegium    für alle Kolleginnen und Kollegen
+  persoenlich  für Christoph: zusätzlich alles zwischen den PRIVAT-Markierungen (siehe unten)
+
+Aufruf:
+  python3 src/assemble.py             baut docs/ komplett neu (Web-App für GitHub Pages + HTML-Dateien zum Herunterladen)
+  python3 src/assemble.py <ordner>    schreibt nur die sechs HTML-Dateien (ohne Internet lauffähig) in <ordner>
+
+PRIVAT-Markierungen in app.src.html (nur in der persönlichen Fassung enthalten, in der Kollegiumsfassung entfernt):
+  HTML:        <!--PRIVAT--> … <!--/PRIVAT-->
+  JavaScript:  /*PRIVAT*/ … /*/PRIVAT*/
+Zusätzlich gibt es im Programm die Konstante PRIVAT (true/false).
 """
 import os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = next((a for a in sys.argv[1:] if not a.startswith("--")), os.path.join(HERE, "build"))
-BETA = "--beta" in sys.argv or "--pwa" in sys.argv
-PWA = "--pwa" in sys.argv
+ROOT = os.path.dirname(HERE)
 
 VARIANTS = {
-    "sek1": dict(stufe="Sek I", online="Pruefung_Sek1.html", offline="Sek1_Bewertung_mdl_Pruefung.html"),
-    "ef":   dict(stufe="EF", online="Pruefung_EF.html", offline="EF_Bewertung_mdl_Pruefung.html"),
-    "q":    dict(stufe="Q-Phase", online="Pruefung_Q.html", offline="Q-Phase_Bewertung_mdl_Pruefung.html"),
+    "sek1": dict(stufe="Sek I", datei="Sek1_Bewertung_mdl_Pruefung"),
+    "ef":   dict(stufe="EF", datei="EF_Bewertung_mdl_Pruefung"),
+    "q":    dict(stufe="Q-Phase", datei="Q-Phase_Bewertung_mdl_Pruefung"),
 }
+EDITIONS = ("kollegium", "persoenlich")
 CDN = [
     ('<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>', "pdf-lib.min.js"),
     ('<script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>', "fontkit.umd.min.js"),
@@ -25,38 +35,57 @@ FONT_LINES = re.compile(r'<link rel="preconnect" href="https://fonts\.googleapis
                         r'<link rel="stylesheet" href="https://fonts\.googleapis\.com/css2[^"]*">\n')
 SKELETON = ('<!doctype html><html lang="de"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1"></head><body>')
+PRIVAT_BLOCKS = [re.compile(r"<!--PRIVAT-->.*?<!--/PRIVAT-->", re.S), re.compile(r"/\*PRIVAT\*/.*?/\*/PRIVAT\*/", re.S)]
+
 
 def read(p):
     with open(os.path.join(HERE, p), encoding="utf-8") as f:
         return f.read()
 
-def build(variant, skeleton=None):
-    v = VARIANTS[variant]
-    s = read("app.src.html")
-    title = f'{v["stufe"]} – Bewertung mdl. Prüfung' + (" (Beta)" if BETA else "")
-    s = (s.replace("__TITLE__", title).replace("__STUFE__", v["stufe"]).replace("__VARIANT__", variant)
-          .replace("__BETA__", "true" if BETA else "false").replace("__PWA__", "true" if PWA else "false")
-          .replace("__TEMPLATE_B64__", read(f"tpl/{variant}.b64")))
-    assert "__" + "TITLE" not in s
-    online = s
-    off = FONT_LINES.sub("", s, count=1)
-    for tag, lib in CDN:
-        assert off.count(tag) == 1, tag
-        off = off.replace(tag, "<script>" + read("lib/" + lib) + "</script>")
-    offline = (skeleton or SKELETON) + off + "\n</body></html>"
-    return online, offline
 
-if __name__ == "__main__" and PWA:
-    import pwa
-    pwa.build_site(OUT, build, VARIANTS)
-    sys.exit(0)
+def offline_name(variant, edition):
+    return VARIANTS[variant]["datei"] + ("_persoenlich" if edition == "persoenlich" else "") + ".html"
+
+
+def build(variant, edition, pwa=False, skeleton=None):
+    """Eine fertige, eigenständige HTML-Seite (alle Bibliotheken eingebettet)."""
+    assert edition in EDITIONS
+    v = VARIANTS[variant]
+    privat = edition == "persoenlich"
+    s = read("app.src.html")
+    if privat:
+        s = s.replace("<!--PRIVAT-->", "").replace("<!--/PRIVAT-->", "").replace("/*PRIVAT*/", "").replace("/*/PRIVAT*/", "")
+    else:
+        for rx in PRIVAT_BLOCKS:
+            s = rx.sub("", s)
+    # Speicher im Browser: die persönliche Web-App behält den Speicher der bisherigen Beta (dort liegen Christophs Daten),
+    # alle anderen Ausgaben nutzen den Speicher der Teams-Datei 1.x – vorhandene Daten bleiben so überall erhalten.
+    speicher = "beta." if (privat and pwa) else ""
+    title = f'{v["stufe"]} – Bewertung mdl. Prüfung' + (" (persönlich)" if privat else "")
+    s = (s.replace("__TITLE__", title).replace("__STUFE__", v["stufe"]).replace("__VARIANT__", variant)
+          .replace("__PRIVAT__", "true" if privat else "false").replace("__SPEICHER__", speicher)
+          .replace("__PWA__", "true" if pwa else "false")
+          .replace("__TEMPLATE_B64__", read(f"tpl/{variant}.b64")))
+    for marker in ("__TITLE__", "__PRIVAT__", "__SPEICHER__", "__PWA__", "PRIVAT*/", "<!--PRIVAT", "<!--/PRIVAT"):
+        assert marker not in s, marker
+    s = FONT_LINES.sub("", s, count=1)
+    for tag, lib in CDN:
+        assert s.count(tag) == 1, tag
+        s = s.replace(tag, "<script>" + read("lib/" + lib) + "</script>")
+    return (skeleton or SKELETON) + s + "\n</body></html>"
+
 
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True)
-    pre = "Beta_" if BETA else ""
-    for k, v in VARIANTS.items():
-        on, off = build(k)
-        for name, data in ((v["online"], on), (v["offline"], off)):
-            with open(os.path.join(OUT, pre + name), "w", encoding="utf-8") as f:
-                f.write(data)
-        print(k, f"{len(on)//1024} KB online, {len(off)//1024} KB offline")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    if args:
+        out = args[0]
+        os.makedirs(out, exist_ok=True)
+        for ed in EDITIONS:
+            for k in VARIANTS:
+                page = build(k, ed)
+                with open(os.path.join(out, offline_name(k, ed)), "w", encoding="utf-8") as f:
+                    f.write(page)
+                print(ed, k, f"{len(page)//1024} KB")
+        sys.exit(0)
+    import pwa
+    pwa.build_site(os.path.join(ROOT, "docs"), build, VARIANTS, EDITIONS, offline_name)
