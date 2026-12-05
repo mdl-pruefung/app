@@ -120,7 +120,7 @@ a.file { padding: .5rem .8rem; border: 1px solid var(--blue); border-radius: 8px
 ol, ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .92rem; }
 </style></head><body><main>
 <h1>Mündliche Kommunikationsprüfung__TAG__</h1>
-<p class="note">Bewertung nach den Rastern des Landes NRW für die modernen Fremdsprachen – Sek I, EF und Q-Phase.</p>
+<p class="note">Bewertung nach den Rastern für die modernen Fremdsprachen – Sek I, EF und Q-Phase.</p>
 <h2>App wählen</h2>
 <div class="apps">__APPS__</div>
 <h2>Anleitung</h2>
