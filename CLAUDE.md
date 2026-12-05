@@ -12,4 +12,5 @@
 - Nie „Beta“ nennen. Die App sendet nie Daten (an niemanden); Export nur als Datei.
 - Vor dem Veröffentlichen: `python3 src/assemble.py /tmp/test`, dann `node src/tests/generalprobe.js <html aus /tmp/test> <sek1|ef|q> <ordner>` und `python3 src/tests/generalprobe_pruefen.py <ordner> <stufe>` für alle drei Stufen; bei Web-App-Änderungen `node src/tests/pw_pwa.js docs 8790`.
 - Verteilt wird nur noch die Web-App. HTML-Dateien (`python3 src/assemble.py <ordner>`) nur noch für Tests und auf ausdrücklichen Wunsch.
+- **Anleitung:** `docs/anleitung.pdf` (veröffentlicht, auf den Startseiten verlinkt) und `anleitung/Anleitung.docx` (Vorlage) – Christoph pflegt sie auch selbst; vor Änderungen die aktuelle docx aus dem Repo nehmen, nach Änderungen beide ersetzen. Die Startseiten enthalten bewusst keine eigenen Hinweise, nur den Link.
 - Gesamtsystem (Notenlisten, Add-in, Schnittstellen): Repo `CT89324/toolsForSchool`, v. a. `SCHNITTSTELLEN.md` §3 und `IDEEN.md` Abschnitt F.

@@ -511,7 +511,7 @@ let tabBlocked = false, started = false;   // tabBlocked: ein anderer Tab dieser
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 /* ---------- Speichern ---------- */
-let saveTimer = null, fileHandle = null, fileTimer = null, lastFileSave = 0, localOk = true;
+let saveTimer = null, localOk = true;
 function setSaveUI(kind, text, short) { $("#savedot").className = "dot" + (kind ? " " + kind : ""); const el = $("#savetext"); el.textContent = short || text; el.parentElement.title = text; }
 // Ansichtswechsel (Reiter, Gruppe, Person) speichern, ohne die Prüfung als „bearbeitet“ zu markieren
 function touchView() { if (!saveTimer) saveTimer = setTimeout(() => { saveTimer = null; saveNow(); }, 300); }
@@ -520,7 +520,6 @@ function touch() {
   S.changed = Date.now();
   setSaveUI("pending", "Speichert …");
   if (!saveTimer) saveTimer = setTimeout(() => { saveTimer = null; saveNow(); }, 300);
-  if (fileHandle && !fileTimer) fileTimer = setTimeout(() => { fileTimer = null; writeBackupFile(); }, 1500);
 }
 const IDX_KEY = KP + "index";
 const EXAM_KEY = id => KP + "exam." + id;
@@ -543,31 +542,16 @@ function storeExam(st, makeCurrent) {
 function allExams() { const ix = readIndex(); return ix.exams.map(e => e.id === S.examId ? S : loadExam(e.id)).filter(Boolean); }
 function saveNow() { if (tabBlocked || !S) return; try { storeExam(S, true); localOk = true; } catch (e) { localOk = false; } updateSaveUI(); }
 function flushLocal() { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; } saveNow(); }
-function flushSave() { flushLocal(); if (fileHandle) writeBackupFile(); }
+function flushSave() { flushLocal(); }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSave(); });
 window.addEventListener("pagehide", flushSave);
 const hhmm = t => new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 function updateSaveUI() {
-  if (!localOk && !fileHandle) { setSaveUI("warn", "Browser speichert nicht – bitte „Alle Prüfungen sichern“"); return; }
+  if (!localOk) { setSaveUI("warn", "Browser speichert nicht – bitte „Alle Prüfungen sichern“"); return; }
   let t = localOk ? "Im Browser gespeichert um " + hhmm(S.changed) : "Browser-Speicher nicht verfügbar";
-  if (fileHandle) t += lastFileSave ? " · Sicherungsdatei " + hhmm(lastFileSave) : " · Sicherungsdatei verbunden";
   setSaveUI("", t, localOk ? hhmm(S.changed).slice(0, 5) : "nicht gespeichert");
 }
-async function writeBackupFile() {
-  if (!fileHandle) return;
-  try { flushLocal(); const w = await fileHandle.createWritable(); await w.write(backupJSON(allExams())); await w.close(); lastFileSave = Date.now(); markBackedUp(); updateSaveUI(); }
-  catch (e) { fileHandle = null; setSaveUI("warn", "Sicherungsdatei nicht erreichbar – bitte neu wählen"); render(); }
-}
 const canPickFile = () => typeof window.showSaveFilePicker === "function";
-async function connectBackupFile() {
-  try {
-    fileHandle = await window.showSaveFilePicker({ suggestedName: backupName(), types: [{ description: "Prüfungssicherung", accept: { "application/json": [".json"] } }] });
-    await writeBackupFile(); render();
-  } catch (e) {
-    if (e && e.name === "AbortError") return;
-    fileHandle = null; flash("Eine automatische Sicherungsdatei ist hier nicht möglich. Bitte „Alle Prüfungen sichern“ nutzen.", "err");
-  }
-}
 // Dateinamen: Art der Sicherung, App, (Klasse/Kurs + Schuljahr), Datum und Uhrzeit – sortieren sich chronologisch
 const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}-${z(d.getMinutes())}`; };
 const appTag = () => APP_NAME.replace(/\s/g, "");
@@ -582,9 +566,9 @@ function backupAge() { const lb = readIndex().lastBackup; return lb ? Date.now()
 function updateBackupHint() {
   const b = document.getElementById("quick-backup"); if (!b) return;
   const lb = readIndex().lastBackup, hasData = readIndex().exams.some(e => e.scored > 0 || e.n > 0);
-  const old = hasData && !fileHandle && (!lb || Date.now() - lb > 7 * 864e5);
+  const old = hasData && (!lb || Date.now() - lb > 7 * 864e5);
   b.classList.toggle("warn", old);
-  b.title = fileHandle ? "Automatische Sicherungsdatei ist verbunden" : lb ? `Letzte Sicherung: ${new Date(lb).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}` : "Noch nie gesichert";
+  b.title = lb ? `Letzte Sicherung: ${new Date(lb).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}` : "Noch nie gesichert";
 }
 // Sicherung einlesen: alte Einzelsicherung, neue Sicherung (eine oder alle Prüfungen); ergänzt, überschreibt nie Neueres
 let pendingRestore = null;
@@ -741,7 +725,7 @@ function examsDialogHTML() {
       <button class="btn quiet" data-act="restore-ask" data-target="restore-file2">Sicherung wiederherstellen</button>
       <input type="file" id="restore-file2" data-restore="1" accept=".json,application/json" hidden>
     </div>
-    <p class="hint" style="margin:.5rem 0 0">${fileHandle ? "Automatische Sicherungsdatei verbunden." : lb ? `Letzte Sicherung: ${fmtDT(lb)}.` : "Noch nie gesichert."} „Alle Prüfungen sichern“ dient als Backup, falls Browserdaten gelöscht werden, und für den Wechsel zu einem anderen Browser oder Rechner.</p>
+    <p class="hint" style="margin:.5rem 0 0">${lb ? `Letzte Sicherung: ${fmtDT(lb)}.` : "Noch nie gesichert."} „Alle Prüfungen sichern“ dient als Backup, falls Browserdaten gelöscht werden, und für den Wechsel zu einem anderen Browser oder Rechner.</p>
     ${msgHTML(examsMsg, "margin:.6rem 0 0")}
     <div class="row" style="justify-content:flex-end;margin-top:.6rem"><button class="btn quiet" data-act="exams-close">Schließen</button></div>`;
 }
@@ -1190,12 +1174,9 @@ function viewBackup() {
     <div class="row">
       <button class="btn secondary" data-act="backup-all">Alle Prüfungen sichern</button>
       <button class="btn quiet" data-act="download-backup">Nur diese Prüfung sichern</button>
-      ${canPickFile() ? `<button class="btn quiet" data-act="connect-file">${fileHandle ? "Andere Sicherungsdatei wählen" : "Automatische Sicherungsdatei festlegen"}</button>` : ""}
       <button class="btn quiet" data-act="restore-ask" data-target="restore-file">Sicherung wiederherstellen</button>
       <input type="file" id="restore-file" accept=".json,application/json" hidden>
     </div>
-    ${fileHandle ? `<p class="small" style="color:var(--ok)">Automatische Sicherungsdatei verbunden: jede Änderung (alle Prüfungen) wird nach 1–2 Sekunden hineingeschrieben.</p>`
-      : (canPickFile() ? `<p class="hint">„Automatische Sicherungsdatei“: einmal einen Ort wählen, danach schreibt die App jede Änderung aller Prüfungen hinein. Nach einem Neuladen die Datei erneut wählen.</p>` : "")}
   </section>`;
 }
 
@@ -1572,7 +1553,6 @@ document.addEventListener("click", async e => {
       grp.status = "läuft"; S.ui.sub = null;
       flashMsg = absent.length ? { text: `${absent.map(m => fullName(byId(m))).join(", ")} ${absent.length === 1 ? "fehlt und kommt" : "fehlen und kommen"} in die Nachprüfung – gesammelt in der Planung unter „Fehlt – Nachprüfung“.`, kind: "" } : null;
       touch(); render(); window.scrollTo(0, 0); break; }
-    case "connect-file": await connectBackupFile(); break;
     case "goto-run": S.ui.view = "run"; flashMsg = null; touchView(); render(); window.scrollTo(0, 0); break;
     case "suggest-times": { const i = defaultTplIndex(); if (i < 0) suggestTimes(); else applyTemplate(i, null, true); break; }
     case "tpl-builtin": suggestTimes(true); break;
@@ -1600,7 +1580,6 @@ document.addEventListener("click", async e => {
     case "restore-dlg-close": $("#restore-dlg").close(); break;
     case "restore-dlg-go": { $("#restore-dlg").close(); const inp = document.getElementById(restoreTarget); if (inp) inp.click(); break; }
     case "quick-backup": case "backup-all": case "restore-dlg-backup":
-      if (fileHandle && act === "quick-backup") { await writeBackupFile(); if (fileHandle) { busyEnd("Alle Prüfungen in die Sicherungsdatei geschrieben.", "ok"); break; } }
       try { flushLocal(); const ex = allExams().filter(x => !isEmptyExam(x)); const r = await offerFile(backupName(), new Blob([backupJSON(ex)], { type: "application/json" }), { pick: true, what: "Daten-Backup" });
         if (r === "saved" || r === "downloaded") { markBackedUp(); const m = `${ex.length} ${ex.length === 1 ? "Prüfung" : "Prüfungen"} gesichert.${r === "downloaded" ? " " + DL_NOTE : ""}`; busyEnd(m, "ok");
           if (act === "restore-dlg-backup") { const el = $("#restore-dlg-msg"); el.textContent = r === "saved" ? "✓ Daten-Backup gespeichert. Jetzt die Sicherung auswählen." : "✓ Daten-Backup an den Browser übergeben (Download-Ordner). Jetzt die Sicherung auswählen."; el.hidden = false; }

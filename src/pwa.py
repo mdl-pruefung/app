@@ -103,26 +103,17 @@ ol, ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .92rem
 <p class="note">Bewertung nach den Rastern des Landes NRW für die modernen Fremdsprachen – Sek I, EF und Q-Phase.</p>
 <h2>App wählen</h2>
 <div class="apps">__APPS__</div>
-<h2>Einrichten</h2>
-<p class="note"><b>Laptop:</b> in Edge oder Chrome öffnen und über das Symbol „App installieren“ in der Adresszeile als App ablegen (Mac mit Safari: „Ablage“ → „Zum Dock hinzufügen“, danach nur über das Dock-Symbol öffnen).</p>
-<p class="note"><b>iPad:</b> in Safari öffnen, „Teilen“ → „Zum Home-Bildschirm“, danach nur noch über das Symbol öffnen.</p>
-<p class="note">Nach dem ersten Öffnen läuft die App auch ohne Internet und holt sich Updates von selbst; die eingegebenen Prüfungen bleiben dabei unverändert.</p>
-<h2>Gut zu wissen</h2>
-<ul>
-<li>Alle Namen und Bewertungen bleiben auf dem jeweiligen Gerät, im jeweiligen Browser. Hier liegt nur das Programm.</li>
-<li>Vor dem ersten Einsatz die App einmal in Ruhe mit einer Probeprüfung ausprobieren.</li>
-<li>Nach jedem Prüfungstag „Daten-Backup anlegen“. Mit „Sicherung wiederherstellen“ lässt sich das Backup auch auf einem anderen Gerät einlesen.</li>
-<li>Nicht im privaten Fenster bzw. Inkognito-Modus verwenden – dort sind alle Eingaben nach dem Schließen weg.</li>
-<li>Die App ist ein Hilfsmittel und wird ohne Gewähr bereitgestellt. Die Verantwortung für ihren Einsatz liegt bei der jeweiligen Lehrkraft.</li>
-</ul>
+<h2>Anleitung</h2>
+<p><a class="file" href="__PDF__" target="_blank" rel="noopener">Anleitung und Hinweise (PDF)</a></p>
+<p class="note">Einrichtung auf Laptop und iPad, Datensicherung und Hinweise zur Nutzung.</p>
 </main></body></html>
 """
 
 
-def landing(apps, tag):
+def landing(apps, tag, pdf):
     a = "".join(f'<a class="app" href="{href}">{label} <span>öffnen →</span></a>' for href, label in apps)
     return (PAGE.replace("__TITLE__", "Mündliche Kommunikationsprüfung – Bewertung" + (" (persönlich)" if tag else ""))
-                .replace("__TAG__", f' <span class="tag">{tag}</span>' if tag else "").replace("__APPS__", a))
+                .replace("__TAG__", f' <span class="tag">{tag}</span>' if tag else "").replace("__APPS__", a).replace("__PDF__", pdf))
 
 
 def write(path, text):
@@ -132,6 +123,8 @@ def write(path, text):
 
 def build_site(out, build, variants, editions, offline_name):
     os.makedirs(out, exist_ok=True)
+    # docs/anleitung.pdf wird nicht gebaut, sondern direkt gepflegt (Vorlage: anleitung/Anleitung.docx)
+    assert os.path.exists(os.path.join(out, "anleitung.pdf")), "docs/anleitung.pdf fehlt"
     open(os.path.join(out, ".nojekyll"), "w").close()
     # Adressen: Kollegium unter kollegium/<stufe>/, persönlich unter <stufe>/ (wie bisher)
     app_dir = {"kollegium": lambda v: os.path.join("kollegium", DIRS[v]), "persoenlich": lambda v: DIRS[v]}
@@ -154,6 +147,6 @@ def build_site(out, build, variants, editions, offline_name):
             print(ed, v, f"Web-App {len(page)//1024} KB ({ver})")
     names = {"sek1": "Sek I", "ef": "EF", "q": "Q-Phase"}
     write(os.path.join(out, "index.html"), landing(
-        [(f"kollegium/{DIRS[v]}/", names[v]) for v in variants], ""))
+        [(f"kollegium/{DIRS[v]}/", names[v]) for v in variants], "", "anleitung.pdf"))
     write(os.path.join(out, "persoenlich", "index.html"), landing(
-        [(f"../{DIRS[v]}/", names[v]) for v in variants], "persönlich"))
+        [(f"../{DIRS[v]}/", names[v]) for v in variants], "persönlich", "../anleitung.pdf"))
