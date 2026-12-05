@@ -5,26 +5,46 @@
   docs/persoenlich/index.html     Startseite persönlich
 Jede Stufe ist eine eigene Home-Bildschirm-App mit eigenem Speicher.
 """
-import hashlib, json, os
-from PIL import Image, ImageDraw, ImageFont
+import hashlib, json, os, subprocess
 
 DIRS = {"sek1": "sek1", "ef": "ef", "q": "q"}
 LABEL = {"sek1": "Sek I", "ef": "EF", "q": "Q"}
-SHORT = {"sek1": "Sek I mdl.", "ef": "EF mdl.", "q": "Q mdl."}
-BLUE = (31, 70, 168)
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+SHORT = {"sek1": "Mdl. Sek I", "ef": "Mdl. EF", "q": "Mdl. Q"}
+# App-Symbol: Glas-Sprechblase mit den Flaggen der drei Sprachen (E, F, S), darunter die Stufe.
+# Gezeichnet als SVG, umgerechnet mit rsvg-convert (librsvg). iOS rundet die Ecken selbst ab.
+FLAG = {
+    "en": '<rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>'
+          '<path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2.4"/><path d="M30,0 V30 M0,15 H60" stroke="#fff" stroke-width="10"/>'
+          '<path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/>',
+    "fr": '<rect width="20" height="30" fill="#002654"/><rect x="20" width="20" height="30" fill="#fff"/><rect x="40" width="20" height="30" fill="#CE1126"/>',
+    "es": '<rect width="60" height="30" fill="#AA151B"/><rect y="7.5" width="60" height="15" fill="#F1BF00"/>',
+}
+BUBBLE = "M96,60 H416 a40,40 0 0 1 40,40 V276 a40,40 0 0 1 -40,40 H196 L120,382 L136,316 H96 a40,40 0 0 1 -40,-40 V100 a40,40 0 0 1 40,-40 Z"
+
+def icon_svg(label):
+    flags = ""
+    w, h, gap, y = 118, 80, 12, 148
+    x0 = 256 - (3 * w + 2 * gap) / 2
+    for i, k in enumerate(("en", "fr", "es")):
+        x = x0 + i * (w + gap)
+        flags += (f'<clipPath id="f{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="9"/></clipPath>'
+                  f'<g clip-path="url(#f{i})"><svg x="{x}" y="{y}" width="{w}" height="{h}" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice">{FLAG[k]}</svg></g>'
+                  f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="9" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="3"/>')
+    fs = 112 if len(label) <= 2 else 92
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f7cf0"/><stop offset=".55" stop-color="#2148b5"/><stop offset="1" stop-color="#132c7a"/></linearGradient>
+<radialGradient id="hl" cx=".22" cy=".12" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".4" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity=".85"/></linearGradient>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/><rect width="512" height="512" fill="url(#hl)"/>
+<g filter="url(#sh)"><path d="{BUBBLE}" fill="#fff" fill-opacity=".22"/></g>{flags}
+<path d="{BUBBLE}" fill="url(#gloss)"/><path d="{BUBBLE}" fill="none" stroke="url(#rim)" stroke-width="10" stroke-linejoin="round"/>
+<text x="300" y="462" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="{fs}" fill="#fff" fill-opacity=".96">{label}</text></svg>'''
 
 def icon(path, size, label):
-    img = Image.new("RGB", (size, size), BLUE)      # iOS rundet die Ecken selbst ab
-    d = ImageDraw.Draw(img)
-    f = ImageFont.truetype(FONT, int(size * (0.30 if len(label) > 2 else 0.40)))
-    w = d.textlength(label, font=f)
-    d.text(((size - w) / 2, size * 0.24), label, font=f, fill="white")
-    f2 = ImageFont.truetype(FONT, int(size * 0.11))
-    sub = "mdl. Prüfung"
-    w2 = d.textlength(sub, font=f2)
-    d.text(((size - w2) / 2, size * 0.68), sub, font=f2, fill=(220, 228, 250))
-    img.save(path)
+    subprocess.run(["rsvg-convert", "-w", str(size), "-h", str(size), "-o", path], input=icon_svg(label).encode("utf-8"), check=True)
 
 def head(variant, title):
     return ('<!doctype html><html lang="de"><head><meta charset="utf-8">'
@@ -133,7 +153,7 @@ def build_site(out, build, variants, editions, offline_name):
             d = os.path.join(out, app_dir[ed](v)); os.makedirs(d, exist_ok=True)
             title = f'{info["stufe"]} – Bewertung mdl. Prüfung'
             page = build(v, ed, pwa=True, skeleton=head(v, title))
-            ver = hashlib.sha256(page.encode("utf-8")).hexdigest()[:10]
+            ver = hashlib.sha256((page + icon_svg(LABEL[v])).encode("utf-8")).hexdigest()[:10]   # neues Symbol = neue Version
             assert page.count('const BUILD = "__BUILD__"') == 1
             page = page.replace('const BUILD = "__BUILD__"', f'const BUILD = "{ver}"')
             write(os.path.join(d, "index.html"), page)

@@ -1,6 +1,6 @@
 {
  "name": "Q-Phase – Bewertung mdl. Prüfung",
- "short_name": "Q mdl.",
+ "short_name": "Mdl. Q",
  "id": "./?app=q",
  "start_url": "./",
  "scope": "./",
