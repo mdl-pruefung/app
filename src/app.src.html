@@ -1434,7 +1434,7 @@ function viewRes() {
       <div class="dropzone" id="pdf-drop"><span class="small">PDF-Bögen hierher ziehen</span><input type="file" id="pdf-files" accept=".pdf,application/pdf" multiple></div>
       ${isQ() ? "" : `<div class="tendency">
       <h3 style="margin-top:1.25rem">Umrechnung Punkte → Tendenz</h3>
-      <p class="hint" style="margin:.5rem 0">Ab wie vielen Punkten gilt eine Stufe? Voreinstellung: jede Notenstufe in Drittel geteilt, Note 6 ohne Tendenz.</p>
+      <p class="hint" style="margin:.5rem 0">Ab wie vielen Punkten gilt eine Stufe? Voreinstellung: jede Notenstufe in Drittel geteilt, Note 6 ohne Tendenz. Die Tendenz dient nur dem eigenen Überblick und wird nicht auf die Bewertungsbögen gedruckt.</p>
       <div class="table-wrap"><table style="width:auto"><thead><tr><th>Stufe</th><th class="num">ab Punkten</th><th>Bereich</th></tr></thead>
       <tbody>${S.tendency.map((t, i) => { const hi = i === 0 ? 50 : S.tendency[i - 1].min - 1; return `<tr><td class="grade">${esc(t.label)}</td>
         <td class="num"><input type="number" min="0" max="50" id="tend-${i}" data-tend="${i}" value="${t.min}" ${t.label === "6" ? "disabled" : ""}></td><td class="small muted">${t.min}–${hi}</td></tr>`; }).join("")}</tbody></table></div>
@@ -2425,7 +2425,7 @@ const HELP = [
     show: [{ v: "rev", sel: ".revnav" }] },
   { id: "note", v: ["rev", "res"], q: isQ() ? "Wie werden die Notenpunkte berechnet?" : "Wie wird die Note berechnet?", k: "note noten berechnung berechnet notenschlüssel punkte notenpunkte schlüssel",
     a: isQ() ? `<p>Beide Teile ergeben zusammen höchstens 50 Punkte, je Teil 10 für den Inhalt und 15 für die Darstellung. Die Notenpunkte folgen der Tabelle unter dem Bogen (Anlage 19). Ist die inhaltliche Leistung oder die Darstellungsleistung ungenügend, gibt es höchstens 3 Notenpunkte.</p>`
-      : `<p>Beide Teile ergeben zusammen höchstens 50 Punkte, je Teil 10 für den Inhalt und 15 für die Darstellung. Die Note folgt dem Notenschlüssel unter dem Bogen, z. B. 44–50 Punkte = sehr gut. Die Tendenz (+/−) richtet sich nach der Umrechnung unter ${K("Ergebnisse")} → ${K("Weitere Optionen")}.</p>`,
+      : `<p>Beide Teile ergeben zusammen höchstens 50 Punkte, je Teil 10 für den Inhalt und 15 für die Darstellung. Die Note folgt dem Notenschlüssel unter dem Bogen, z. B. 44–50 Punkte = sehr gut. Die Tendenz (+/−) richtet sich nach der Umrechnung unter ${K("Ergebnisse")} → ${K("Weitere Optionen")}; sie dient nur dem eigenen Überblick und wird nicht auf die Bewertungsbögen gedruckt.</p>`,
     show: [{ v: "rev", sel: ".gtable" }] },
   { id: "excel", v: ["res"], q: "Wie kommen die Noten in eine Excel-Liste?", k: "excel notenliste liste export tabelle noten übertragen xlsx",
     a: `<p>${K("Notenliste für Excel")} erzeugt eine Excel-Datei mit allen Prüflingen in alphabetischer Reihenfolge. Wer fehlt oder unvollständig bewertet ist, steht ohne Note und mit Vermerk darin.</p>`,
@@ -2436,8 +2436,9 @@ const HELP = [
       <li><b>Wofür?</b> ${K("Zum Drucken")} – fertig für den Kopierer, als eine Datei oder je Person eine Datei – oder ${K("Zum Weiterbearbeiten")} – ausfüllbar in Acrobat Reader</li></ul>
       <p>Einzelne Bögen gibt es auch über ${K("PDF …")} in der Tabelle der Ergebnisse oder ${K("Bogen als PDF …")} in der Nachbesprechung.</p>`,
     show: [{ v: "", sel: "#pdf-export" }] },
-  { id: "tendenz", v: ["res"], c: () => !isQ(), q: "Ab wie vielen Punkten gibt es Plus oder Minus?", k: "tendenz plus minus umrechnung grenze punkte",
-    a: `<p>Voreinstellung: Jede Notenstufe wird in Drittel geteilt, die 6 hat keine Tendenz. Unter ${K("Weitere Optionen")} → ${K("Umrechnung Punkte → Tendenz")} lässt sich das für diese Prüfung ändern; ${K("Voreinstellung wiederherstellen")} macht die Änderung rückgängig.</p>`,
+  { id: "tendenz", v: ["res"], c: () => !isQ(), q: "Ab wie vielen Punkten gibt es Plus oder Minus?", k: "tendenz plus minus umrechnung grenze punkte bogen gedruckt pdf",
+    a: `<p>Voreinstellung: Jede Notenstufe wird in Drittel geteilt, die 6 hat keine Tendenz. Unter ${K("Weitere Optionen")} → ${K("Umrechnung Punkte → Tendenz")} lässt sich das für diese Prüfung ändern; ${K("Voreinstellung wiederherstellen")} macht die Änderung rückgängig.</p>
+      <p>Die Tendenz dient nur dem eigenen Überblick: Sie steht in der App und in der Notenliste für Excel, wird aber nicht auf die Bewertungsbögen gedruckt – dort erscheint nur die Note.</p>`,
     show: [{ v: "res", sel: "@Weitere Optionen" }] },
   { id: "pdf-liste", v: ["res"], q: "Bögen wurden in Acrobat Reader ausgefüllt – wie entsteht daraus eine Notenliste?", k: "acrobat reader ausgefüllt pdf einlesen auslesen notenliste kreuze",
     a: `<p>Unter ${K("Weitere Optionen")} → ${K("Notenliste aus fertigen PDF-Bögen")} alle Bögen hineinziehen oder auswählen. Die App liest die Kreuze aus und erstellt daraus eine Excel-Liste.</p>
