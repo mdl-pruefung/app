@@ -476,7 +476,7 @@ const emptyPart = () => ({ inhalt: null, ks: null, au: null, ws: null, gr: null,
 const APP_ID = { sek1: "mdl-sek1", ef: "mdl-ef", q: "mdl-q" }[VARIANT];
 const APP_NAME = { sek1: "Sek I", ef: "EF", q: "Q-Phase" }[VARIANT];
 const GROUP_WORD = SEK2 ? "Kurs" : "Klasse";
-const FACH_HINT = `Wer mehrere Fremdsprachen unterrichtet, kann das Fach mit in den Namen schreiben, z. B. „${SEK2 ? "Q1 GK Spanisch" : "8a Spanisch"}“. Der Name steht auch im Schreiben ans Kollegium und in den Dateinamen.`;
+const FACH_HINT = `Wer mehrere Fremdsprachen unterrichtet, kann das Fach mit in den Namen schreiben. Der Name steht auch im Schreiben ans Kollegium und in den Dateinamen.`;
 const GROUP_PH = SEK2 ? "z. B. Q1 GK Englisch" : "z. B. 8a";
 const BACKUP_FORMAT = 3;   // nur erhöhen, wenn ältere Versionen eine Sicherung nicht mehr korrekt lesen könnten – neue Angaben möglichst nur ergänzen
 if (PRIVAT) document.getElementById("exam-chip").insertAdjacentHTML("afterend", '<span class="pill privat" title="Persönliche Fassung mit zusätzlichen Funktionen">persönlich</span>');
