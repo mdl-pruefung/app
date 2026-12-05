@@ -2374,11 +2374,11 @@ const HELP = [
       <li>${K("Liste abgleichen (ersetzen)")}: Die eingefügte Liste gilt. Wer in beiden Listen steht, behält Gruppe und Punkte; wer fehlt, wird entfernt.</li></ul>
       <p>Einzelne Personen lassen sich auch unter ${K("Liste bearbeiten")} mit ${K("+ Person")} hinzufügen oder mit ${K("Entfernen")} streichen.</p>`,
     show: [{ v: "plan", sel: "[data-act=imp-open]||[data-act=imp-add]" }] },
-  { id: "gruppen", v: ["plan"], q: "Wie entstehen die Prüfungsgruppen?", k: "gruppe gruppen einteilen einteilung zufall zufallsgruppen mischen verschieben ziehen reihenfolge",
-    a: `<p>${K("Zufallsgruppen erstellen")} teilt alle Namen, die noch keiner Gruppe angehören, zufällig ein – möglichst zu dritt, am Ende ein bis zwei Zweiergruppen.</p>
-      <p>Danach lässt sich jeder Name verschieben: am Laptop mit der Maus in eine andere Gruppe ziehen, am iPad erst den Namen und dann die Zielgruppe antippen. Alternativ unter ${K("Liste bearbeiten")} die Gruppennummer eintragen.</p>
-      <p>${K("+ Gruppe")} fügt eine leere Gruppe hinzu, ${K("↑")} und ${K("↓")} ändern die Reihenfolge des Tages, ${K("×")} löst eine Gruppe auf.</p>`,
-    show: [{ v: "plan", sel: "[data-act=auto-groups]" }] },
+  { id: "gruppen", v: ["plan"], q: "Wie werden die Prüfungsgruppen eingeteilt?", k: "gruppe gruppen einteilen einteilung gruppennummer verschieben ziehen antippen reihenfolge zufall zufallsgruppen mischen",
+    a: `<p>Am schnellsten über die Gruppennummer: unter ${K("Liste bearbeiten (Namen, Gruppennummer)")} bei jedem Namen die Nummer eintragen – fehlende Gruppen entstehen dabei von selbst. Steht in der eingefügten Namensliste schon eine Spalte „Gruppe“, ist die Einteilung gleich fertig.</p>
+      <p>Alternativ mit ${K("+ Gruppe")} Gruppen anlegen und die Namen aus ${K("Noch ohne Gruppe")} hineinbewegen: am Laptop mit der Maus ziehen, am iPad erst den Namen und dann die Zielgruppe antippen. So lassen sich Namen auch später noch verschieben.</p>
+      <p>Gruppe 1 ist die erste Prüfung des Tages; ${K("↑")} und ${K("↓")} ändern die Reihenfolge, ${K("×")} löst eine Gruppe auf. Wer keine feste Einteilung braucht, kann mit ${K("Zufallsgruppen erstellen")} alle übrigen Namen zufällig verteilen lassen.</p>`,
+    show: [{ v: "plan", sel: "@Liste bearbeiten" }] },
   { id: "zeiten", v: ["plan"], q: "Wie kommen die Prüfungszeiten in den Plan?", k: "zeit zeiten uhrzeit beginn ende dauer pause zeitplan vorbereitung",
     a: `<p>${K("Zeiten der Standard-Vorlage … übernehmen")} trägt für alle Gruppen Beginn und Ende ein. ${SEK2 ? "Das Ende ergibt sich aus dem Beginn; die Vorbereitungszeit steht daneben." : "Die Dauer richtet sich nach der Gruppengröße: 20 Minuten für zwei, 25 für drei, 30 für vier Personen."}</p>
       <p>Jede Zeit lässt sich von Hand ändern; ein Klick in ein leeres Zeitfeld schlägt eine passende Zeit vor. ${K("+ Pause davor")} schiebt eine Pause ein – alle späteren Gruppen rücken mit.</p>`,
