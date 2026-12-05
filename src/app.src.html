@@ -1130,7 +1130,7 @@ function viewPlan() {
     <div class="tpl-new">
       <h3>Neue Vorlage</h3>
       <div class="row end">
-        <div class="field"><label for="tpl-name">Name</label><input type="text" id="tpl-name" placeholder="z. B. Dienstag mit Doppelstunde"></div>
+        <div class="field"><label for="tpl-name">Name</label><input type="text" id="tpl-name" placeholder="z. B. Mein Zeitplan"></div>
         <button class="btn secondary sm" data-act="tpl-save">Oben eingetragene Zeiten als Vorlage speichern</button>
       </div>
       <div class="row"><span class="hint">Vorlage von einer Kollegin oder einem Kollegen?</span><label class="btn quiet sm" for="tpl-upload" style="display:inline-flex;align-items:center">Vorlage aus Datei laden …</label><input type="file" id="tpl-upload" accept=".json,application/json" hidden></div>
@@ -2383,8 +2383,8 @@ const HELP = [
     a: `<p>${K("Zeiten der Standard-Vorlage … übernehmen")} trägt für alle Gruppen Beginn und Ende ein. ${SEK2 ? "Das Ende ergibt sich aus dem Beginn; die Vorbereitungszeit steht daneben." : "Die Dauer richtet sich nach der Gruppengröße: 20 Minuten für zwei, 25 für drei, 30 für vier Personen."}</p>
       <p>Jede Zeit lässt sich von Hand ändern; ein Klick in ein leeres Zeitfeld schlägt eine passende Zeit vor. ${K("+ Pause davor")} schiebt eine Pause ein – alle späteren Gruppen rücken mit.</p>`,
     show: [{ v: "plan", sel: "[data-act=suggest-times]" }] },
-  { id: "vorlagen", v: ["plan"], q: "Was sind Zeitvorlagen?", k: "vorlage vorlagen zeitraster standard raster grundraster wiederkehrend",
-    a: `<p>Wiederkehrende Zeitpläne – etwa „Dienstag mit Doppelstunde“ – lassen sich als Vorlage speichern: Zeiten einmal eintragen, unter ${K("Neue Vorlage")} einen Namen vergeben und ${K("Oben eingetragene Zeiten als Vorlage speichern")} wählen.</p>
+  { id: "vorlagen", v: ["plan"], q: "Was sind Zeitvorlagen?", k: "vorlage vorlagen zeitraster standard raster grundraster eigene vorlieben pausen beginn",
+    a: `<p>Wer die Prüfungszeiten nach eigenen Vorlieben legt – etwa später beginnen, längere Pausen oder ein anderer Takt –, speichert sie als Vorlage: Zeiten einmal eintragen, unter ${K("Neue Vorlage")} einen Namen vergeben und ${K("Oben eingetragene Zeiten als Vorlage speichern")} wählen.</p>
       <p>Die als ${K("Standard")} markierte Vorlage übernimmt der Knopf ${K("Zeiten der Standard-Vorlage … übernehmen")}. Mit ${K("Als Datei speichern")} und ${K("Vorlage aus Datei laden …")} lassen sich Vorlagen mit Kolleg:innen tauschen.</p>
       <p>Vorlagen gelten für alle Prüfungen dieser App in diesem Browser.</p>`,
     show: [{ v: "plan", sel: "@Zeitvorlagen" }] },
@@ -2392,8 +2392,9 @@ const HELP = [
     a: `<p>Im Reiter ${K("Prüfung")} vor Beginn der Gruppe den Haken bei ${K("anwesend")} entfernen. Die Person erscheint dann in der Planung unter ${K("Fehlt – Nachprüfung")}.</p>
       <p>Steht ein Ersatztermin fest: ${K("Nachprüfung anlegen")}, dann Datum und Uhrzeit eintragen. Die Nachprüfung erscheint im Reiter ${K("Prüfung")} wie eine weitere Gruppe; auf ihren Bögen steht ihr eigenes Datum.</p>`,
     show: [{ v: "run", sel: "[data-present]" }, { v: "plan", sel: "[data-act=make-nach]" }] },
-  { id: "papier", v: ["plan"], q: "Wie kommen leere Bögen auf Papier?", k: "papier drucken leer leere bogen bögen ausdruck kopierer ausdrucken",
-    a: `<p>${K("Leere Bögen mit Namen (Druck-PDF)")} erzeugt alle Bögen mit Namen und Prüfungsdatum in einer PDF – wahlweise in der Reihenfolge der Gruppen oder alphabetisch. Für Einzelfälle gibt es ${K("Leerer Bogen ohne Namen (PDF)")}.</p>
+  { id: "papier", v: ["plan"], q: "Wer auf Papier bewerten möchte – wie kommen Namen und Datum auf die Bögen?", k: "papier drucken leer leere bogen bögen ausdruck kopierer ausdrucken namen datum handschriftlich zeiten nötig vorher",
+    a: `<p>${K("Leere Bögen mit Namen (Druck-PDF)")} versieht die Bewertungsbögen mit Namen und Prüfungsdatum – alle in einer PDF, wahlweise in der Reihenfolge der Gruppen oder alphabetisch. Für Einzelfälle gibt es ${K("Leerer Bogen ohne Namen (PDF)")}.</p>
+      <p>Dafür genügt die Namensliste; Zeiten und Gruppen müssen nicht eingetragen sein. Fehlt der Prüfungstag, fragt die App nach – die Bögen lassen sich auch ohne Datum erstellen.</p>
       <p>Papier und App lassen sich frei kombinieren: Was auf Papier bewertet wurde, lässt sich später in der App nachtragen.</p>`,
     show: [{ v: "plan", sel: "[data-act=print-blank]" }] },
   { id: "plan-teilen", v: ["plan"], q: "Wie bekommt eine weitere Lehrkraft den Plan in ihre App?", k: "zweitprüfer zweitprüferin kollege kollegin teilen weitergeben prüfungsplan übertragen laden",
