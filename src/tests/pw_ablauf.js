@@ -1,11 +1,10 @@
-// Beta-Tests: node pw_beta.js <beta-offline.html> <sek1|ef|q> <ausgabeordner> [<v1.0-offline.html>]
+// Ablauf Laptop + iPad: node pw_ablauf.js <offline.html> <sek1|ef|q> <ausgabeordner> [<v1.0-offline.html>]
 const { chromium, devices } = require("playwright");
 const fs = require("fs"), path = require("path");
 const [file, VAR, OUT, V10] = process.argv.slice(2);
 fs.mkdirSync(OUT, { recursive: true });
 let ok = 0, fail = 0;
 const check = (name, cond, info) => { if (cond) { ok++; console.log("OK   " + name); } else { fail++; console.log("FAIL " + name + (info ? "  →  " + info : "")); } };
-const IS_BETA = /Beta_/.test(path.basename(file));   // Beta-Ausgabe oder normale Teams-Ausgabe
 const url = f => "file://" + path.resolve(f);
 const NAMES = "Becker, Ida\nAdler, Tom\nCzerny, Lea\nDahl, Mia\nEngel, Jan\nFink, Ole\nGraf, Pia";
 
@@ -52,8 +51,6 @@ async function scoreAll(page, touch) {
     const { ctx, page } = await newPage(browser);
     await page.goto(url(file));
     await page.waitForSelector("#app .card");
-    check(IS_BETA ? "Titel mit (Beta)" : "Titel ohne Beta", /\(Beta\)/.test(await page.title()) === IS_BETA, await page.title());
-    check(IS_BETA ? "Beta-Kennzeichen sichtbar" : "Kein Beta-Kennzeichen", (await page.isVisible(".pill.beta")) === IS_BETA);
     check("Keine Hinweise am Prüfungsnamen", !(await page.getAttribute("#exam-chip", "title")));
     await page.fill("#imp-paste", NAMES);
     await page.click('[data-act="imp-add"]');
@@ -78,7 +75,7 @@ async function scoreAll(page, touch) {
     const groups = await page.$$eval(".gcard[data-drop]:not(.pool)", els => els.length);
     check("Zufallsgruppen erstellt", groups >= 2, groups);
     const keys = await page.evaluate(() => Object.keys(localStorage));
-    check(IS_BETA ? "Eigener Beta-Speicher" : "Speicher wie Version 1.0", keys.length > 0 && keys.every(k => k.includes(".beta.") === IS_BETA), keys.join(", "));
+    check("Speicher wie Version 1.0", keys.length > 0 && keys.every(k => k.startsWith("muendlichePruefungEnglisch")), keys.join(", "));
 
     // Antippen zum Verschieben
     const g1 = await page.$$eval(".gcard[data-drop]:not(.pool)", els => els.map(e => e.dataset.drop));
@@ -170,24 +167,24 @@ async function scoreAll(page, touch) {
     check("Laptop: keine JS-Fehler", page.errors.length === 0, page.errors.join(" | "));
     await ctx.close();
   }
-  // ---------- Frischer Browser: Backup einlesen (Beta) ----------
+  // ---------- Frischer Browser: Backup einlesen ----------
   {
     const { ctx, page } = await newPage(browser);
     await page.goto(url(file)); await page.waitForSelector("#app .card");
     await page.click('.tab[data-view="plan"]');
     await page.setInputFiles("#restore-file", path.join(OUT, "backup.json"));
     await page.waitForTimeout(800);
-    check("Beta liest eigenes Backup", (await page.textContent("body")).includes("1 neu"));
+    check("Liest eigenes Backup", (await page.textContent("body")).includes("1 neu"));
     check("Wiederhergestellt: 7 Namen", (await page.textContent("#app")).includes("7 Namen"));
     await ctx.close();
   }
-  // ---------- Version 1.0 liest Beta-Backup ----------
+  // ---------- Version 1.0 liest neues Backup ----------
   if (V10) {
     const { ctx, page } = await newPage(browser);
     await page.goto(url(V10)); await page.waitForSelector("#app .card");
     await page.setInputFiles("#restore-file", path.join(OUT, "backup.json"));
     await page.waitForTimeout(800);
-    check("Version 1.0 liest Beta-Backup", (await page.textContent("body")).includes("1 neu"));
+    check("Version 1.0 liest neues Backup", (await page.textContent("body")).includes("1 neu"));
     check("1.0: wiederhergestellt mit 7 Namen", (await page.textContent("#app")).includes("7 Namen"));
     check("1.0: keine JS-Fehler", page.errors.length === 0, page.errors.join(" | "));
     await ctx.close();

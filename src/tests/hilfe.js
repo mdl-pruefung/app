@@ -67,7 +67,7 @@ const shot = async (page, name) => { if (SHOTS) await page.screenshot({ path: pa
   // iPad hochkant: Hilfe liegt über der App, „Zeigen“ schließt sie
   const ctx = await browser.newContext({ locale: "de-DE", viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage(); page.on("pageerror", e => errs.push("ipad: " + e));
-  await page.goto(`http://localhost:${PORT}/sek1/`); await page.waitForSelector("#app .card");
+  await page.goto(`http://localhost:${PORT}/kollegium/sek1/`); await page.waitForSelector("#app .card");
   await page.click("#help-btn"); await shot(page, "4_ipad_hilfe");
   check("iPad: Hilfe als Überlagerung, ohne Fokus auf der Suche", await page.evaluate(() => !document.body.style.paddingRight && document.activeElement.id !== "help-q" && getComputedStyle(document.body).paddingRight === "0px"));
   await page.click('#help-body details[data-help="backup"] summary'); await page.click('#help-body details[data-help="backup"] [data-act="help-show"]');

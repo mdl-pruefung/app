@@ -2,15 +2,13 @@
 
 - Repo `mdl-pruefung/app` (bis 5.12.2026 `englisch`), veröffentlicht unter https://mdl-pruefung.github.io/app/ – für alle modernen Fremdsprachen, nicht nur Englisch. Interne Speichernamen enthalten weiter „Englisch“ und bleiben so.
 
-- **Eine Quelle, zwei Fassungen.** Änderungen nur in `src/app.src.html`, danach `python3 src/assemble.py` (baut `docs/` neu, beide Fassungen). `docs/` nie von Hand ändern.
-  - Funktion für alle: normal einbauen.
-  - Funktion nur für Christoph (z. B. Notenexport in seinen OneDrive-Ordner `Schule/Eingang` für das Notenlisten-Add-in): zwischen `<!--PRIVAT-->…<!--/PRIVAT-->` bzw. `/*PRIVAT*/…/*/PRIVAT*/`; im Code steht zusätzlich die Konstante `PRIVAT`.
-- **Adressen nicht ändern:** persönliche Web-App unter `docs/sek1|ef|q/` (dort liegen Christophs Daten auf dem iPad), Kollegium unter `docs/kollegium/…`, Startseite `docs/index.html` ist die des Kollegiums.
-- **Speicher (localStorage) nicht ändern:** persönliche Web-App `…beta.`-Schlüssel (frühere Beta), alle anderen Ausgaben die Schlüssel der Teams-Datei 1.x. Service-Worker-Caches je Fassung getrennt (`mdl-<stufe>-…` bzw. `mdl-k-<stufe>-…`).
+- **Eine Quelle.** Änderungen nur in `src/app.src.html`, danach `python3 src/assemble.py` (baut `docs/` neu). `docs/` nie von Hand ändern. Die App enthält nur Funktionen für alle.
+- **Adressen nicht ändern:** Web-App unter `docs/kollegium/sek1|ef|q/`, Startseite `docs/index.html`.
+- **Speicher (localStorage) nicht ändern:** Schlüssel der Teams-Datei 1.x. Service-Worker-Caches `mdl-k-<stufe>-…`.
 - **Abwärtskompatibel bleiben:** Mit älteren HTML-Dateien wurden schon echte Prüfungen gemacht (u. a. Q-Phase). Sicherungen, Prüfungspläne und Zeitraster (JSON) werden am Inhalt erkannt, nicht am Dateinamen – Format nur erweitern, nie umbauen; nach Änderungen alt ↔ neu gegenseitig einlesen testen.
 - **Firefox** trennt den Speicher je HTML-Datei (Pfad); neue Version also unter demselben Namen an dieselbe Stelle (siehe README).
-- Nie „Beta“ nennen. Die App sendet nie Daten (an niemanden); Export nur als Datei.
-- Vor dem Veröffentlichen: `python3 src/assemble.py /tmp/test`, dann `node src/tests/generalprobe.js <html aus /tmp/test> <sek1|ef|q> <ordner>` und `python3 src/tests/generalprobe_pruefen.py <ordner> <stufe>` für alle drei Stufen; bei Web-App-Änderungen `node src/tests/pw_pwa.js docs 8790`; außerdem `node src/tests/hilfe.js docs 8793` und `node src/tests/fenster.js docs 8791` (absoluter oder relativer Pfad auf `docs`).
+- Die App sendet nie Daten (an niemanden); Export nur als Datei.
+- Vor dem Veröffentlichen: `python3 src/assemble.py /tmp/test`, dann `node src/tests/generalprobe.js <html aus /tmp/test> <sek1|ef|q> <ordner>` und `python3 src/tests/generalprobe_pruefen.py <ordner> <stufe>` für alle drei Stufen; bei Web-App-Änderungen `node src/tests/pw_pwa.js $PWD/docs 8790`; außerdem `node src/tests/hilfe.js $PWD/docs 8793`, `node src/tests/fenster.js $PWD/docs 8791` (absoluter Pfad auf `docs`) und `node src/tests/pw_ablauf.js <html aus /tmp/test> sek1 <ordner>`.
 - Verteilt wird nur noch die Web-App. HTML-Dateien (`python3 src/assemble.py <ordner>`) nur noch für Tests und auf ausdrücklichen Wunsch.
 - **Anleitung:** `docs/anleitung.pdf` (veröffentlicht, auf den Startseiten verlinkt) und `anleitung/Anleitung.docx` (Vorlage) – Christoph pflegt sie auch selbst; vor Änderungen die aktuelle docx aus dem Repo nehmen, nach Änderungen beide ersetzen. Die Startseiten enthalten bewusst nur einen Satz (App installieren statt im Browser-Tab nutzen) und den Link zur Anleitung.
 - Gesamtsystem (Notenlisten, Add-in, Schnittstellen): Repo `CT89324/toolsForSchool`, v. a. `SCHNITTSTELLEN.md` §3 und `IDEEN.md` Abschnitt F.

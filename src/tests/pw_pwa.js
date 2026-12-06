@@ -21,7 +21,7 @@ const srv = http.createServer((req, res) => {
   await page.goto(`http://localhost:${PORT}/`);
   check("Startseite mit drei Stufen", (await page.$$("a.app")).length === 3);
   for (const v of ["sek1", "ef", "q"]) {
-    await page.goto(`http://localhost:${PORT}/${v}/`); await page.waitForSelector("#app .card");
+    await page.goto(`http://localhost:${PORT}/kollegium/${v}/`); await page.waitForSelector("#app .card");
     const man = await page.evaluate(() => fetch(document.querySelector('link[rel=manifest]').href).then(r => r.json()));
     check(`${v}: Manifest geladen`, man.display === "standalone" && man.icons.length === 2, man.name);
     await page.waitForFunction(() => navigator.serviceWorker.controller || navigator.serviceWorker.ready.then(() => true), null, { timeout: 15000 });
@@ -29,7 +29,7 @@ const srv = http.createServer((req, res) => {
     check(`${v}: Service Worker aktiv`, sw && sw.endsWith(`/${v}/`), sw);
   }
   // Daten anlegen, dann offline neu laden
-  await page.goto(`http://localhost:${PORT}/sek1/`); await page.waitForSelector("#app .card");
+  await page.goto(`http://localhost:${PORT}/kollegium/sek1/`); await page.waitForSelector("#app .card");
   await page.reload(); await page.waitForSelector("#app .card");
   check("Seite wird vom Service Worker ausgeliefert", await page.evaluate(() => !!navigator.serviceWorker.controller));
   await page.fill("#imp-paste", "Becker, Ida\nAdler, Tom\nCzerny, Lea"); await page.click('[data-act="imp-add"]');
@@ -43,7 +43,7 @@ const srv = http.createServer((req, res) => {
   check("Speicherschutz-Zeile in „Sicherung“", /Speicherschutz auf diesem Gerät: (aktiv|nicht aktiv)/.test(persistLine), persistLine);
   // Update: neue Version auf dem Server
   await ctx.setOffline(false);
-  const f = path.join(SITE, "sek1", "index.html"); const orig = fs.readFileSync(f, "utf8");
+  const f = path.join(SITE, "kollegium", "sek1", "index.html"); const orig = fs.readFileSync(f, "utf8");
   fs.writeFileSync(f, orig.replace("</body></html>", "<!-- neu --></body></html>").replace(/const BUILD = "[^"]+"/, 'const BUILD = "test-neu"'));   // wie bei einer echten neuen Version
   await page.reload(); await page.waitForSelector("#app .card");
   const bar = await page.waitForSelector("#update-bar", { timeout: 15000 }).catch(() => null);

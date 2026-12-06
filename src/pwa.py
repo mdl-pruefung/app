@@ -1,8 +1,6 @@
 """Baut docs/ für GitHub Pages:
-  docs/index.html                 Startseite für das Kollegium (Web-App und Dateien zum Herunterladen)
-  docs/kollegium/<stufe>/         Web-App Kollegium (alles eingebettet, läuft offline)
-  docs/<stufe>/                   Web-App persönlich (Christoph) – bisherige Adressen, damit die Apps auf dem iPad weiterlaufen
-  docs/persoenlich/index.html     Startseite persönlich
+  docs/index.html                 Startseite
+  docs/kollegium/<stufe>/         Web-App (alles eingebettet, läuft offline)
 Jede Stufe ist eine eigene Home-Bildschirm-App mit eigenem Speicher.
 """
 import hashlib, json, os, subprocess
@@ -58,7 +56,7 @@ def head(variant, title):
             '</head><body>')
 
 SW = """// Service Worker: App sofort aus dem Speicher des Geräts starten (offline), im Hintergrund nach einer neuen Version sehen
-const BASE = "mdl-__B__-", CACHE = BASE + "__V__";   // je Fassung und Stufe eigene Zwischenspeicher – alle liegen unter derselben Adresse
+const BASE = "mdl-__B__-", CACHE = BASE + "__V__";   // je Stufe eigene Zwischenspeicher – alle liegen unter derselben Adresse
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(BASE) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -116,10 +114,9 @@ a.app span { color: var(--blue); }
 .files { display: flex; flex-wrap: wrap; gap: .5rem; }
 a.file { padding: .5rem .8rem; border: 1px solid var(--blue); border-radius: 8px; color: var(--blue); text-decoration: none; font-weight: 600; }
 .note { color: var(--muted); font-size: .92rem; margin: 0; }
-.tag { display:inline-block; font-size:.75rem; font-weight:700; color:var(--blue); border:1px solid var(--blue); border-radius:999px; padding:.05rem .5rem; vertical-align:middle; }
 ol, ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .92rem; }
 </style></head><body><main>
-<h1>Mündliche Kommunikationsprüfung__TAG__</h1>
+<h1>Mündliche Kommunikationsprüfung</h1>
 <p class="note">Bewertung nach den Rastern für die modernen Fremdsprachen – Sek I, EF und Q-Phase.</p>
 <h2>App wählen</h2>
 <p class="note">Die App bitte installieren (Laptop) bzw. zum Home-Bildschirm hinzufügen (iPad) und nur darüber öffnen – nicht einfach im Browser-Tab verwenden. Wie das geht, steht in der Anleitung unten.</p>
@@ -131,10 +128,10 @@ ol, ul { margin: 0; padding-left: 1.2rem; color: var(--muted); font-size: .92rem
 """
 
 
-def landing(apps, tag, pdf):
+def landing(apps, pdf):
     a = "".join(f'<a class="app" href="{href}">{label} <span>öffnen →</span></a>' for href, label in apps)
-    return (PAGE.replace("__TITLE__", "Mündliche Kommunikationsprüfung – Bewertung" + (" (persönlich)" if tag else ""))
-                .replace("__TAG__", f' <span class="tag">{tag}</span>' if tag else "").replace("__APPS__", a).replace("__PDF__", pdf))
+    return (PAGE.replace("__TITLE__", "Mündliche Kommunikationsprüfung – Bewertung")
+                .replace("__APPS__", a).replace("__PDF__", pdf))
 
 
 def write(path, text):
@@ -142,32 +139,25 @@ def write(path, text):
     with open(path, "w", encoding="utf-8") as f: f.write(text)
 
 
-def build_site(out, build, variants, editions, offline_name):
+def build_site(out, build, variants):
     os.makedirs(out, exist_ok=True)
     # docs/anleitung.pdf wird nicht gebaut, sondern direkt gepflegt (Vorlage: anleitung/Anleitung.docx)
     assert os.path.exists(os.path.join(out, "anleitung.pdf")), "docs/anleitung.pdf fehlt"
     open(os.path.join(out, ".nojekyll"), "w").close()
-    # Adressen: Kollegium unter kollegium/<stufe>/, persönlich unter <stufe>/ (wie bisher)
-    app_dir = {"kollegium": lambda v: os.path.join("kollegium", DIRS[v]), "persoenlich": lambda v: DIRS[v]}
-    for ed in editions:
-        for v, info in variants.items():
-            d = os.path.join(out, app_dir[ed](v)); os.makedirs(d, exist_ok=True)
-            title = f'{info["stufe"]} – Bewertung mdl. Prüfung'
-            page = build(v, ed, pwa=True, skeleton=head(v, title))
-            ver = hashlib.sha256((page + icon_svg(LABEL[v])).encode("utf-8")).hexdigest()[:10]   # neues Symbol = neue Version
-            assert page.count('const BUILD = "__BUILD__"') == 1
-            page = page.replace('const BUILD = "__BUILD__"', f'const BUILD = "{ver}"')
-            write(os.path.join(d, "index.html"), page)
-            base = ("k-" if ed == "kollegium" else "") + v     # persönlich: Name wie bisher, damit nichts doppelt liegt
-            write(os.path.join(d, "sw.js"), SW.replace("__B__", base).replace("__V__", ver))
-            man = {"name": title, "short_name": SHORT[v], "id": f"./?app={v}", "start_url": "./", "scope": "./",
-                   "display": "standalone", "orientation": "landscape", "background_color": "#f5f6f8", "theme_color": "#1f46a8", "lang": "de",
-                   "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
-            write(os.path.join(d, "manifest.webmanifest"), json.dumps(man, ensure_ascii=False, indent=1))
-            for s in (180, 192, 512): icon(os.path.join(d, f"icon-{s}.png"), s, LABEL[v])
-            print(ed, v, f"Web-App {len(page)//1024} KB ({ver})")
+    for v, info in variants.items():
+        d = os.path.join(out, "kollegium", DIRS[v]); os.makedirs(d, exist_ok=True)   # Adressen nicht ändern
+        title = f'{info["stufe"]} – Bewertung mdl. Prüfung'
+        page = build(v, pwa=True, skeleton=head(v, title))
+        ver = hashlib.sha256((page + icon_svg(LABEL[v])).encode("utf-8")).hexdigest()[:10]   # neues Symbol = neue Version
+        assert page.count('const BUILD = "__BUILD__"') == 1
+        page = page.replace('const BUILD = "__BUILD__"', f'const BUILD = "{ver}"')
+        write(os.path.join(d, "index.html"), page)
+        write(os.path.join(d, "sw.js"), SW.replace("__B__", "k-" + v).replace("__V__", ver))   # Cache-Namen nicht ändern
+        man = {"name": title, "short_name": SHORT[v], "id": f"./?app={v}", "start_url": "./", "scope": "./",
+               "display": "standalone", "orientation": "landscape", "background_color": "#f5f6f8", "theme_color": "#1f46a8", "lang": "de",
+               "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+        write(os.path.join(d, "manifest.webmanifest"), json.dumps(man, ensure_ascii=False, indent=1))
+        for s in (180, 192, 512): icon(os.path.join(d, f"icon-{s}.png"), s, LABEL[v])
+        print(v, f"Web-App {len(page)//1024} KB ({ver})")
     names = {"sek1": "Sek I", "ef": "EF", "q": "Q-Phase"}
-    write(os.path.join(out, "index.html"), landing(
-        [(f"kollegium/{DIRS[v]}/", names[v]) for v in variants], "", "anleitung.pdf"))
-    write(os.path.join(out, "persoenlich", "index.html"), landing(
-        [(f"../{DIRS[v]}/", names[v]) for v in variants], "persönlich", "../anleitung.pdf"))
+    write(os.path.join(out, "index.html"), landing([(f"kollegium/{DIRS[v]}/", names[v]) for v in variants], "anleitung.pdf"))
